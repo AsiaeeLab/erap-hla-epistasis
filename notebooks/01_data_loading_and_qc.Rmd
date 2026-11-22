@@ -1,0 +1,337 @@
+---
+title: "Report 01: Public Dataset Auto-Loader, Cohort Ingestion, Two-Sample Scale Contrast & Quality Audit"
+subtitle: "Programmatic public download and raw inspection of seven public MS cohorts (14 tables), erap_weights.tsv, and the 92-allele mono-allelic reference atlas"
+author: "Amir Asiaee, Matthew S. Krantz, Simon A. Mallal, and Elizabeth J. Phillips"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    fig_width: 9.5
+    fig_height: 5.5
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.align = "center", dev = "png", dpi = 150
+)
+
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) Sys.setenv(RETICULATE_PYTHON = "/usr/bin/python3")
+Sys.setenv(OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", PYTHONDONTWRITEBYTECODE = "1")
+
+suppressPackageStartupMessages({
+  library(reticulate)
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+  library(kableExtra)
+})
+
+nz_env <- function(var, fallback) {
+  val <- Sys.getenv(var, unset = "")
+  if (nzchar(val)) val else fallback
+}
+DATA_DIR <- nz_env("DATA_CACHE", nz_env("DATA_DIR", if (dir.exists("../data/external")) "../data/external" else "../../data/external"))
+RES_DIR  <- nz_env("RESULTS_CACHE", nz_env("RESULTS_DIR", if (dir.exists("../results")) "../results" else "../../results"))
+REPO_DIR <- normalizePath(if (dir.exists("../src")) ".." else "../..", mustWork = FALSE)
+invisible(py_config())
+
+NAVY   <- "#1B4F72"
+BLUE   <- "#0072B2"
+ORANGE <- "#E67E22"
+LBLUE  <- "#85C1E9"
+GRAY   <- "#7F8C8D"
+TEAL   <- "#0F766E"
+RED    <- "#9A3F3F"
+
+theme_report <- function(base_size = 11.5) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 1),
+      axis.title       = element_text(size = base_size - 0.5),
+      axis.text        = element_text(size = base_size - 1.5, color = "grey20"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      legend.position  = "bottom",
+      legend.title     = element_text(size = base_size - 1.5),
+      legend.text      = element_text(size = base_size - 1.5),
+      plot.tag         = element_text(face = "bold", size = base_size + 1)
+    )
+}
+theme_set(theme_report())
+
+tagged <- function(p) {
+  p + plot_annotation(tag_levels = "A", tag_suffix = ".") &
+    theme(plot.tag = element_text(face = "bold", size = 13))
+}
+
+show_tbl <- function(x, caption = NULL, ...) {
+  kbl(x, caption = caption, booktabs = TRUE, ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, position = "left")
+}
+```
+
+[Back to Master Index](00_index.html) | [Next: Report 02 — Enzymology, T(h) & Birdshot SILAC](02_erap_kinetics_and_epistasis_model.html)
+
+# Rationale and Public Dataset Auto-Loader
+
+In this study, `TAP1/TAP2` translocates **cytosolic peptide precursors** into the ER lumen where ERAP1 and ERAP2 compete with MHC-I binding grooves. Every dataset reanalyzed here is 100% publicly available from ProteomeXchange/PRIDE (`PXD024109`, `PXD012348`, `PXD066752`, `PXD056426`, `PXD085470`, `PXD008500`, `PXD007679`), Zenodo (`3833697`, `3833784`, `3833778`, `3833791`, `4268347`), UniProt (`UP000005640`), and MHCflurry `2.2.0` (`data_curated`). When `AUTO_DOWNLOAD_PUBLIC_DATA=1` is set (or by running `python3 scripts/00_download_data.py --data-dir ./data/external`), the repository automatically downloads and verifies every public deposit from PRIDE, Zenodo, UniProt, and MHCflurry before loading the raw tables below.
+
+```{r auto-download-public-datasets}
+dl_script <- if (file.exists("../scripts/00_download_data.py")) "../scripts/00_download_data.py" else "../../code-deposit/scripts/00_download_data.py"
+if (identical(Sys.getenv("AUTO_DOWNLOAD_PUBLIC_DATA"), "1") && file.exists(dl_script)) {
+  message("AUTO_DOWNLOAD_PUBLIC_DATA=1: Fetching/verifying all 7 public PRIDE/Zenodo cohorts into ", DATA_DIR)
+  system2(Sys.getenv("RETICULATE_PYTHON", "python3"), c(dl_script, "--data-dir", DATA_DIR))
+}
+```
+
+```{python load-raw-cohorts}
+import json
+from pathlib import Path
+import numpy as np
+import openpyxl
+import pandas as pd
+import sys
+sys.path.insert(0, str(Path('.').resolve()))
+from report_helpers import res_json, resolve_roots
+
+_roots = resolve_roots()
+DATA = Path(r.DATA_DIR) if Path(r.DATA_DIR).exists() else _roots["data"]
+RES  = Path(r.RES_DIR) if Path(r.RES_DIR).exists() else _roots["results"]
+REPO = _roots["repo"]
+coauthor_rev = res_json("coauthor_revision_analyses.json")
+
+w_path = next((p for p in [REPO / "data/erap_weights.tsv", DATA / "erap_weights.tsv", RES / "erap_weights.tsv"] if p.exists()), REPO / "data/erap_weights.tsv")
+weights_df = pd.read_csv(w_path, sep="\t", comment="#")
+ref_df = pd.read_csv(RES / "ligand_features.tsv.gz", sep="\t", compression="gzip")
+
+raw_files = {
+    "Venema A29 Rep 1 (SILAC)": DATA / "zenodo_3833697/P1146_Elutie_set_1_HLA-A29_2400_2402_abc_SILAC_Phe10_en_Tyr10_Percolator_PeptideGroups.txt",
+    "Venema A29 Rep 2 (SILAC)": DATA / "zenodo_3833784/P1146_Elutie_set_2_HLA-A29_2421_2423_abc_SILAC_Phe10_en_Tyr10_Percolator_PeptideGroups.txt",
+    "Venema W6/32 Rep 1 (SILAC)": DATA / "zenodo_3833778/P1146_Elutie_set_1_W6_32_2403_2405_abc_SILAC_Phe10_en_Tyr10_Percolator_PeptideGroups.txt",
+    "Venema W6/32 Rep 2 (SILAC)": DATA / "zenodo_3833791/P1146_Elutie_set_2_W6_32_2424_2426_abc_SILAC_Phe10_en_Tyr10_Percolator_PeptideGroups.txt",
+    "Guasp 721.221-B*51:01": DATA / "PXD012348/peptides.txt",
+    "Nikopaschou A-375 (DIA)": DATA / "PXD066752/report.pr_matrix.tsv",
+    "Shapiro HAP1 (DIA)": DATA / "PXD056426/Search_results_DIA.tsv",
+    "Aranha HAP1 WT UNT (PEAKS)": DATA / "PXD085470_aranha2026/HAP1_WT_Untreated.csv",
+    "Aranha HAP1 WT IFNG (PEAKS)": DATA / "PXD085470_aranha2026/HAP1_WT_IFNg.csv",
+    "Aranha HAP1 KO UNT (PEAKS)": DATA / "PXD085470_aranha2026/ERAPKO_untreated.csv",
+    "Aranha HAP1 KO IFNG (PEAKS)": DATA / "PXD085470_aranha2026/ERAPKO_IFNg.csv",
+    "Sanz-Bravo PF97387": DATA / "PXD007679_txt_transduction/peptides.txt",
+    "Sanz-Bravo B*27:05": DATA / "PXD008500_txt/peptides.txt",
+    "Sanz-Bravo GM donors": DATA / "PXD007679_txt/peptides.txt",
+}
+
+schema_rows = []
+raw_dfs = {}
+for name, p in raw_files.items():
+    if "Shapiro HAP1" in name:
+        df = pd.read_csv(p, sep="\t", usecols=["Run", "Stripped.Sequence", "Precursor.Normalised", "Q.Value", "Precursor.Charge"])
+        ncols_total = len(pd.read_csv(p, sep="\t", nrows=0).columns)
+    elif "Aranha HAP1" in name:
+        df = pd.read_csv(p)
+        ncols_total = df.shape[1]
+    elif "Venema" in name:
+        df = pd.read_csv(p, sep="\t", encoding="utf-8", encoding_errors="replace")
+        ncols_total = df.shape[1]
+    else:
+        df = pd.read_csv(p, sep="\t", low_memory=False)
+        ncols_total = df.shape[1]
+    raw_dfs[name] = df
+    seq_col = "Sequence" if "Sequence" in df.columns else ("Peptide" if "Peptide" in df.columns else "Stripped.Sequence")
+    schema_rows.append({
+        "Cohort_Table": name,
+        "Raw_Rows": int(len(df)),
+        "Total_Cols": int(ncols_total),
+        "Unique_Sequences": int(df[seq_col].dropna().astype(str).str.upper().nunique()),
+        "Seq_Missing": int(df[seq_col].isna().sum()),
+    })
+
+schema_rows.append({
+    "Cohort_Table": "Mono-allelic Reference Atlas",
+    "Raw_Rows": int(len(ref_df)),
+    "Total_Cols": int(ref_df.shape[1]),
+    "Unique_Sequences": int(ref_df["peptide"].nunique()),
+    "Seq_Missing": int(ref_df["peptide"].isna().sum()),
+})
+schema_tbl = pd.DataFrame(schema_rows)
+weights_head = weights_df[["residue", "w_erap1", "class_erap1", "w_erap2", "class_erap2", "v_cterm"]].head(10)
+ref_head = ref_df.loc[:, ["allele", "peptide", "length", "p1", "pomega", "w_erap1", "w_erap2_cont"]].head(10).copy()
+ref_head["allele"] = ref_head["allele"].astype(str).str.replace("*", "\\*", regex=False)
+
+phe_tyr = coauthor_rev["task3_silac_adjusted_per_residue_and_fy_footprint"]["fy_footprint"]
+phe_tyr_rows = [
+    {"Scope": "HLA-A*29:02 (reference atlas)", "Total_Peptides": phe_tyr["A2902"]["n_ligands"], "Phe_Tyr_Positive_Pct": round(100 * phe_tyr["A2902"]["fractions"]["any_FY"], 1), "Cterm_Phe_Tyr_Pct": round(100 * phe_tyr["A2902"]["fractions"]["Pomega_FY"], 1)},
+    {"Scope": "All 6 Birdshot donor alleles (reference atlas)", "Total_Peptides": phe_tyr["birdshot_six_pooled"]["n_ligands"], "Phe_Tyr_Positive_Pct": round(100 * phe_tyr["birdshot_six_pooled"]["fractions"]["any_FY"], 1), "Cterm_Phe_Tyr_Pct": round(100 * phe_tyr["birdshot_six_pooled"]["fractions"]["Pomega_FY"], 1)},
+    {"Scope": "All 92 classical HLA-I alleles (reference atlas)", "Total_Peptides": phe_tyr["all_92_pooled"]["n_ligands"], "Phe_Tyr_Positive_Pct": round(100 * phe_tyr["all_92_pooled"]["fractions"]["any_FY"], 1), "Cterm_Phe_Tyr_Pct": round(100 * phe_tyr["all_92_pooled"]["fractions"]["Pomega_FY"], 1)},
+]
+phe_tyr_tbl = pd.DataFrame(phe_tyr_rows)
+```
+
+```{r show-raw-schemas}
+str(py$weights_head)
+str(py$ref_head)
+show_tbl(py$schema_tbl, caption = "Table 1.1: Raw dataset dimensions, total column counts, and sequence coverage across all 14 raw cohort tables (7 MS cohorts) and the 92-allele atlas.")
+show_tbl(py$weights_head, caption = "Table 1.2: First 10 rows of erap_weights.tsv (ERAP1 X-SIINFEKL, ERAP2 X-ACC, and C-terminal weights).")
+show_tbl(py$ref_head, caption = "Table 1.3: First 10 rows of the 200,801-entry mono-allelic reference atlas.")
+show_tbl(py$phe_tyr_tbl, caption = "Table 1.3b: Phe/Tyr SILAC reference coverage on HLA-A*29:02, the 6 Birdshot donor alleles, and all 92 reference alleles.")
+```
+
+**What do we see?**
+
+Every input table loads with zero missing sequence strings (Table 1.1). Raw Proteome Discoverer SILAC exports in `Venema Birdshot` span `130,438` to `244,385` unfiltered rows (`29–31` columns), `Shapiro HAP1` contributes `607,928` DIA precursor rows (`21,260` unique sequences), `Nikopaschou A-375` contributes `2,541` DIA rows (`2,408` unique sequences), MaxQuant DDA matrices span `2,733` (`Guasp B*51:01`) to `16,007` (`B*27:05`) rows, and the independent mono-allelic reference atlas contains `200,801` entries (`130,606` distinct sequences across `92` HLA-I alleles). Inspecting the first 10 rows of `erap_weights.tsv` (Table 1.2) highlights the predictor asymmetry: *X*-SIINFEKL `w_erap1` grades continuously (`L = 1.000`, `M = 0.615`, `F = 0.500`, `A = 0.500`, `I = 0.327`, `Y = 0.327`, `K = 0.210`), whereas coumarin `w_erap2` collapses `F`, `A`, `I`, `W`, `S`, and `V` onto the `0.005` floor.
+
+---
+
+# Two Real Immunopeptidome Captures Contrasted for Scale
+
+### Rationale
+
+To make the biophysical asymmetry governing enzymatic predictability concrete before fitting any regressions, I contrast two real HLA-I captures side-by-side: (1) the single-allele transfectant **`Guasp 721.221--HLA-B*51:01` (`ERAP2 KO` contrast)** versus (2) the post-A29 pan-HLA **`Venema Birdshot W6/32 Rep. 1`** capture (plus its deconvolved **`HLA-A*03:01`** subset).
+
+```{python two-samples-scale}
+AASET = set("ACDEFGHIKLMNPQRSTVWY")
+silac_json = res_json("h1_silac_ko.json")
+b51_json   = res_json("h1_b51_ko.json")
+
+# Compute real stats on Guasp B*51:01 raw canonical vs Venema W6/32 Rep 1 raw canonical
+b51_raw = raw_dfs["Guasp 721.221-B*51:01"]
+b51_seqs = b51_raw.loc[(b51_raw.get("Reverse", "").fillna("").astype(str).str.strip() != "+") & (b51_raw.get("Potential contaminant", "").fillna("").astype(str).str.strip() != "+"), "Sequence"].dropna().astype(str).str.strip().str.upper()
+b51_seqs = b51_seqs[b51_seqs.map(lambda s: 8 <= len(s) <= 14 and set(s) <= AASET)].drop_duplicates()
+
+w632_raw = raw_dfs["Venema W6/32 Rep 1 (SILAC)"]
+w632_seqs = w632_raw.loc[w632_raw["Confidence"].astype(str).str.strip().str.lower() == "high", "Sequence"].dropna().astype(str).str.strip().str.upper()
+w632_seqs = w632_seqs[w632_seqs.map(lambda s: 8 <= len(s) <= 14 and set(s) <= AASET)].drop_duplicates()
+
+scale_df = pd.DataFrame([
+    {
+        "Capture": "Guasp 721.221--HLA-B*51:01 (canonical)",
+        "Modeled_Peptides": int(b51_json["contrasts"]["ERAP2_KO"]["unmasked"]["n"]),
+        "Raw_Unique_8_14mers": int(len(b51_seqs)),
+        "Pct_8mer": round(100.0 * float((b51_seqs.str.len() == 8).mean()), 1),
+        "Pct_9mer": round(100.0 * float((b51_seqs.str.len() == 9).mean()), 1),
+        "Pct_P1_RK": round(100.0 * float(b51_seqs.str[0].isin(["R", "K"]).mean()), 2),
+        "Pct_P2_PA": round(100.0 * float(b51_seqs.str[1].isin(["P", "A"]).mean()), 1),
+    },
+    {
+        "Capture": "Venema Birdshot W6/32 Rep 1 (pan-HLA)",
+        "Modeled_Peptides": int(silac_json["arms"]["W632_rep1"]["unmasked"]["n"]),
+        "Raw_Unique_8_14mers": int(len(w632_seqs)),
+        "Pct_8mer": round(100.0 * float((w632_seqs.str.len() == 8).mean()), 1),
+        "Pct_9mer": round(100.0 * float((w632_seqs.str.len() == 9).mean()), 1),
+        "Pct_P1_RK": round(100.0 * float(w632_seqs.str[0].isin(["R", "K"]).mean()), 2),
+        "Pct_P2_PA": round(100.0 * float(w632_seqs.str[1].isin(["P", "A"]).mean()), 1),
+    },
+])
+```
+
+```{r show-two-samples}
+show_tbl(py$scale_df, caption = "Table 1.4: Two real immunopeptidome captures contrasted side-by-side for scale, length, and anchor/P1 chemistry.")
+```
+
+**What do we see?**
+
+Contrasting these two captures side-by-side (Table 1.4) shows why HLA anchor geometry dictates enzymatic observability. `Guasp 721.221--HLA-B*51:01` (`2,642` unique canonical `8–14`-mers; `1,382` modeled in `ERAP2 KO`) packs `84.7%` proline or alanine at position P2 alongside `21.1%` 8-mers and only `1.06%` basic P1 `{R, K}` overall (`0.94%`, or `13/1,382`, in the modeled contrast). By contrast, post-A29 pan-HLA `Venema W6/32 Rep. 1` (`19,993` unique canonical `8–14`-mers pre-filter; `8,011` modeled) contains only `3.1%` P2 Pro/Ala and `1.7%` 8-mers, while delivering `27.95%` basic P1 `{R, K}` pre-filter (`21.4%` modeled, rising to `48.1%` on deconvolved `HLA-A*03:01`). Both are valid HLA-I immunopeptidomes, yet one provides over twentyfold denser `ERAP2` substrate coverage than the other.
+
+---
+
+# Decoys, Charge-State Duplicates, SILAC Censoring, `B2M`-KO Overlap & Orientation Controls
+
+### Rationale
+
+I explicitly quantify every proteomics search hazard prior to modeling: (1) Proteome Discoverer charge-state duplicates and one-sided SILAC ratio bounds (`100` heavy-missing ceiling dropped vs. `0.01` light-missing floor retained); (2) MaxQuant reverse decoys, potential contaminants, and zero-intensity matrix sparsity; (3) `Shapiro HAP1` `B2M`-KO DIA carryover peptide overlap (`403 / 19,110`); (4) canonical length and anchor profiles; and (5) hypothesis-independent `ERAP2 (Q6P179)` protein orientation controls.
+
+```{python traps-and-orientation}
+trap_rows = []
+for arm in ["Venema A29 Rep 1 (SILAC)", "Venema A29 Rep 2 (SILAC)", "Venema W6/32 Rep 1 (SILAC)", "Venema W6/32 Rep 2 (SILAC)"]:
+    df = raw_dfs[arm].copy()
+    sub = df.loc[(df["Confidence"].astype(str).str.strip().str.lower() == "high") & df["Sequence"].astype(str).str.strip().str.upper().map(lambda s: 8 <= len(s) <= 14 and set(s) <= AASET)].copy()
+    sub["Seq_clean"] = sub["Sequence"].astype(str).str.strip().str.upper()
+    rcol = next(c for c in df.columns if c.strip().startswith("Abundance Ratio Light"))
+    hcol = next(c for c in df.columns if c.strip().startswith("Abundances Grouped Heavy"))
+    lcol = next(c for c in df.columns if c.strip().startswith("Abundances Grouped Light"))
+    sub["ratio"] = pd.to_numeric(sub[rcol], errors="coerce")
+    sub["wt"] = pd.to_numeric(sub[hcol], errors="coerce")
+    sub["ko"] = pd.to_numeric(sub[lcol], errors="coerce")
+    n_dups = int(sub["Seq_clean"].duplicated().sum())
+    pos_ratio = sub[np.isfinite(sub["ratio"]) & (sub["ratio"] > 0)]
+    n_heavy_drop = int(pos_ratio.drop_duplicates("Seq_clean", keep="first")["wt"].map(lambda x: not (np.isfinite(x) and x > 0)).sum())
+    kept = pos_ratio[np.isfinite(pos_ratio["wt"]) & (pos_ratio["wt"] > 0)].sort_values("wt").drop_duplicates("Seq_clean", keep="first")
+    dedup = pos_ratio.drop_duplicates("Seq_clean", keep="first")
+    n_light_floor = int((~(np.isfinite(kept["ko"]) & (kept["ko"] > 0))).sum())
+    trap_rows.append({"Cohort": arm, "HighConf_8_14": int(len(sub)), "Charge_Dups": n_dups, "Unique_Pos_Ratio": int(len(dedup)), "Heavy_Drop_100": n_heavy_drop, "Light_Floor_0.01": n_light_floor})
+trap_df = pd.DataFrame(trap_rows)
+
+mq_traps = []
+for name in ["Guasp 721.221-B*51:01", "Sanz-Bravo PF97387", "Sanz-Bravo B*27:05", "Sanz-Bravo GM donors"]:
+    df = raw_dfs[name]
+    rev = int((df.get("Reverse", "").fillna("").astype(str).str.strip() == "+").sum())
+    con = int((df.get("Potential contaminant", "").fillna("").astype(str).str.strip() == "+").sum())
+    seqs = df["Sequence"].fillna("").astype(str).str.strip().str.upper()
+    non_8_14 = int((~seqs.map(lambda s: 8 <= len(s) <= 14 and set(s) <= AASET)).sum())
+    run_cols = [c for c in df.columns if c.startswith("Intensity ") and " " in c]
+    zero_frac = float((df[run_cols].apply(pd.to_numeric, errors="coerce").fillna(0) <= 0).values.mean())
+    mq_traps.append({"Cohort": name, "Reverse_Hits": rev, "Contaminants": con, "Outside_8_14_AA": non_8_14, "Run_Zero_NA_Pct": round(100 * zero_frac, 1)})
+mq_trap_df = pd.DataFrame(mq_traps)
+
+hap_df = raw_dfs["Shapiro HAP1 (DIA)"]
+wb = openpyxl.load_workbook(DATA / "PXD056426/Raw_file_list.xlsx", read_only=True)
+ws = wb["immunopep_library_search"]
+b2m_runs = {str(r[2]).strip() for r in ws.iter_rows(values_only=True) if r and str(r[0]).strip().upper() == "B2M" and len(r) >= 3 and r[2]}
+erap1_wt_runs = {
+    "20201211_DIA_COL032-00407_00408-HLAIp_R04", "20201211_DIA_COL032-00407_00408-HLAIp_R03",
+    "20201211_DIA_COL032-00409_00410-HLAIp_R03", "20201211_DIA_COL032-00409_00410-HLAIp_R04",
+    "20201211_DIA_COL032-00411_00412-HLAIp_R03", "20201211_DIA_COL032-00411_00412-HLAIp_R04",
+    "20201127_DIA_COL032-00274_00275_00276_00277_00278-HLAIp_R03", "20201127_DIA_COL032-00274_00275_00276_00277_00278-HLAIp_R04",
+    "20201127_DIA_COL032-00284_00285_00286_00287_00288-HLAIp_R04", "20201127_DIA_COL032-00284_00285_00286_00287_00288-HLAIp_R03",
+    "20201127_DIA_COL032-00279_00280_00281_00282_00283-HLAIp_R04", "20201127_DIA_COL032-00279_00280_00281_00282_00283-HLAIp_R03",
+}
+hap_ok = hap_df[(pd.to_numeric(hap_df["Q.Value"], errors="coerce") <= 0.01) & (pd.to_numeric(hap_df["Precursor.Normalised"], errors="coerce") > 0)].copy()
+hap_ok["Seq_clean"] = hap_ok["Stripped.Sequence"].astype(str).str.strip().str.upper()
+hap_ok = hap_ok[hap_ok["Seq_clean"].map(lambda s: 8 <= len(s) <= 14 and set(s) <= AASET)]
+study_peps = set(hap_ok.loc[hap_ok["Run"].isin(erap1_wt_runs), "Seq_clean"])
+b2m_peps   = set(hap_ok.loc[hap_ok["Run"].isin(b2m_runs), "Seq_clean"])
+hap_trap_df = pd.DataFrame([{"DIA_Precursors_Q01": int(len(hap_ok)), "Unique_Canonical_Peps": int(hap_ok["Seq_clean"].nunique()), "ERAP1_WT_12Run_Peps": int(len(study_peps)), "B2M_KO_6Run_Peps": int(len(b2m_peps)), "Overlap_With_B2M_KO": int(len(study_peps & b2m_peps))}])
+
+gm_json = res_json("gm_erap2.json")
+orient_rows = []
+for arm in ("A29_rep1", "A29_rep2", "W632_rep1", "W632_rep2"):
+    oc = silac_json["arms"][arm]["orientation_check_erap2_peptides"]
+    orient_rows.append({"Cohort_Capture": f"Venema {arm}", "Q6P179_Peptides": oc["n_erap2_peptides"], "Orientation_Check": f"{oc['median_y']:+.2f}" if oc["median_y"] is not None else "None detected"})
+for entry in gm_json["orientation_check_erap2_ligands"]:
+    vals = entry["intensities"]
+    orient_rows.append({"Cohort_Capture": f"GM19397 vs GM19452 ({entry['peptide']})", "Q6P179_Peptides": 1, "Orientation_Check": f"A29(-): {vals['A29(-)-1']}/{vals['A29(-)-2']}/{vals['A29(-)-3']} | A29(+): {float(vals['A29(+)-1']):.2e}/{float(vals['A29(+)-2']):.2e}/{float(vals['A29(+)-3']):.2e}"})
+orient_df = pd.DataFrame(orient_rows)
+```
+
+```{r show-traps-orient}
+show_tbl(py$trap_df, caption = "Table 1.5: Venema SILAC charge-state duplicates, heavy-missing ratio ceiling drops, and light-missing floor retentions.")
+show_tbl(py$mq_trap_df, caption = "Table 1.6: MaxQuant decoy/contaminant hits, non-canonical lengths, and run-matrix zero percentages.")
+show_tbl(py$hap_trap_df, caption = "Table 1.7: Shapiro HAP1 DIA filtering breakdown and B2M-KO bystander peptide overlap.")
+show_tbl(py$orient_df, caption = "Table 1.8: Hypothesis-independent ERAP2 (Q6P179) protein orientation verification.")
+```
+
+**What do we see?**
+
+All four quantification traps materialize at substantial counts (Tables 1.5 to 1.8):
+
+1. **SILAC charge-state duplication & one-sided censoring:** Filtering `Venema` captures to high-confidence canonical `8–14`-mers leaves `5,443` (`A29 Rep 1`), `4,563` (`A29 Rep 2`), `26,896` (`W6/32 Rep 1`), and `26,660` (`W6/32 Rep 2`) rows containing `1,959`, `1,662`, `6,903`, and `6,906` charge-state duplicate entries, deduplicating to `2,591`, `2,192`, `10,224`, and `9,994` unique positive-ratio peptides. Requiring finite positive wild-type heavy abundance drops `299`, `140`, `1,566`, and `1,116` ratio-ceiling (`100`) entries while retaining `133`, `186`, `686`, and `1,069` light-missing `0.01`-floor (`-6.644`) entries.
+2. **MaxQuant decoys & zero sparsity:** `PF97387`, `B*27:05`, and `GM` exports carry `728` to `1,990` reverse decoys and `83` to `330` contaminants alongside `38.0%` (`Guasp`) to `61.7%` (`B*27:05`) zero/NA entries across sample columns.
+3. **HAP1 `B2M`-KO carryover:** Filtering `PXD056426` at `Q.Value <= 0.01` leaves `607,859` canonical precursors (`21,260` unique peptides): `19,110` in the `12` `ERAP1-KO + WT` runs and `520` in the `6` `B2M`-KO negative-control runs, sharing an overlap of `403` peptides (`2.1%`).
+4. **Endogenous `ERAP2` (`Q6P179`) orientation:** In `GM19397 vs. GM19452`, peptide `YLWHIPLTY` registers `0/0/0` in all three `ERAP2`-deficient `GM19397` replicates and `5.28e8 / 8.80e8 / 5.04e8` in all three `ERAP2`-positive `GM19452` replicates; in `Venema`, `2` to `3` `Q6P179`-matching sequences appear per capture (medians `+0.61`, `-0.62`, `+0.26`, `+0.56`).
+
+**Decision point:**
+
+Raw inspection locks in five mandatory preprocessing rules carried into Report 02: (1) deduplicate Proteome Discoverer charge states on positive WT heavy abundance and always pair primary SILAC fits with both-channel (`ko_abundance > 0`) sensitivities; (2) remove `Reverse`/`Potential contaminant` hits and restrict to canonical `8–14`-mers; (3) apply complete-peptide median scaling within multi-run cohorts and require `>= 2` detections per group; (4) run the `403`-peptide `B2M`-KO exclusion in `HAP1` and biological-preparation filters in `HAP1` and `A-375`; and (5) accompany raw $\beta_D$ permutation tests with scale-free $t$ and standardized $\beta_D \cdot \mathrm{sd}(D)$.

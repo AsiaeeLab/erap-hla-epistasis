@@ -1,0 +1,411 @@
+---
+title: "Report 02: Purified Enzymology, Mono-Allelic T(h) & Birdshot SILAC Permutations"
+subtitle: "Benchmarking X-SIINFEKL (ERAP1) and X-ACC (ERAP2) rates, 92-allele T(h) stability, covariate-adjusted P1 shifts, and class-restricted permutations"
+author: "Amir Asiaee, Matthew S. Krantz, Simon A. Mallal, and Elizabeth J. Phillips"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    fig_width: 9.5
+    fig_height: 5.5
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.align = "center", dev = "png", dpi = 150
+)
+
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) Sys.setenv(RETICULATE_PYTHON = "/usr/bin/python3")
+Sys.setenv(OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", PYTHONDONTWRITEBYTECODE = "1")
+
+suppressPackageStartupMessages({
+  library(reticulate)
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+  library(kableExtra)
+})
+
+nz_env <- function(var, fallback) {
+  val <- Sys.getenv(var, unset = "")
+  if (nzchar(val)) val else fallback
+}
+DATA_DIR <- nz_env("DATA_CACHE", nz_env("DATA_DIR", if (dir.exists("../data/external")) "../data/external" else "../../data/external"))
+RES_DIR  <- nz_env("RESULTS_CACHE", nz_env("RESULTS_DIR", if (dir.exists("../results")) "../results" else "../../results"))
+REPO_DIR <- normalizePath(if (dir.exists("../src")) ".." else "../..", mustWork = FALSE)
+invisible(py_config())
+
+NAVY   <- "#1B4F72"
+BLUE   <- "#0072B2"
+ORANGE <- "#E67E22"
+LBLUE  <- "#85C1E9"
+GRAY   <- "#7F8C8D"
+TEAL   <- "#0F766E"
+RED    <- "#9A3F3F"
+
+theme_report <- function(base_size = 11.5) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 1),
+      axis.title       = element_text(size = base_size - 0.5),
+      axis.text        = element_text(size = base_size - 1.5, color = "grey20"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      legend.position  = "bottom",
+      legend.title     = element_text(size = base_size - 1.5),
+      legend.text      = element_text(size = base_size - 1.5),
+      plot.tag         = element_text(face = "bold", size = base_size + 1)
+    )
+}
+theme_set(theme_report())
+
+tagged <- function(p) {
+  p + plot_annotation(tag_levels = "A", tag_suffix = ".") &
+    theme(plot.tag = element_text(face = "bold", size = 13))
+}
+
+show_tbl <- function(x, caption = NULL, ...) {
+  kbl(x, caption = caption, booktabs = TRUE, ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, position = "left")
+}
+```
+
+[Back to Master Index](00_index.html) | [Previous: Report 01](01_data_loading_and_qc.html) | [Next: Report 03 — Multi-Cohort Perturbations & Deconvolution](03_multi_cohort_perturbations_and_alleles.html)
+
+```{python init-paths, include=FALSE}
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+DATA = Path(r.DATA_DIR)
+RES  = Path(r.RES_DIR)
+REPO = Path(r.REPO_DIR)
+
+w_path = REPO / "data/erap_weights.tsv"
+if not w_path.exists():
+    w_path = DATA / "erap_weights.tsv"
+weights_df = pd.read_csv(w_path, sep="\t", comment="#")
+ref_df = pd.read_csv(RES / "ligand_features.tsv.gz", sep="\t", compression="gzip")
+allele_df = pd.read_csv(RES / "allele_features.tsv", sep="\t")
+nulls_json = json.loads((RES / "feature_nulls.json").read_text())
+silac_json = json.loads((RES / "h1_silac_ko.json").read_text())
+
+sens_json = {}
+for fn in ("sensitivity_checks.json", "astra_gate_sensitivities.json"):
+    if (RES / fn).exists():
+        sens_json = json.loads((RES / fn).read_text())
+        break
+```
+
+# Purified Enzymology Weight Vectors and Imputation Share
+
+### Rationale
+
+Purified ERAP1 (`X`-SIINFEKL, 16 directly measured + 4 imputed `A, C, F, Q`) and ERAP2 (`X`-ACC fluorogenic coumarin, 7 distinct values + 13 floor at `0.005`) define the non-MS cleavage priors tested throughout this work. I inspect all 20 amino-acid weights and measure exactly what fraction of the `200,801`-entry mono-allelic reference atlas falls on imputed ERAP1 residues or coumarin-floor ERAP2 residues.
+
+```{python enzymology-audit}
+e1_imp = ref_df["p1"].isin(["A", "C", "F", "Q"])
+imp_share_p1 = float(e1_imp.mean())
+imp_mass_e1  = float(ref_df.loc[e1_imp, "w_erap1"].sum() / ref_df["w_erap1"].sum())
+e2_floor     = ref_df["w_erap2_cont"] <= 0.0051
+
+weights_full = weights_df[["residue", "w_erap1", "basis_erap1", "class_erap1", "w_erap2", "basis_erap2", "class_erap2", "v_cterm"]]
+prior_audit = pd.DataFrame([
+    {"Check": "ERAP1 imputed {A,C,F,Q} share of 200,801 ref P1", "Value": f"{100*imp_share_p1:.1f}%", "Note": "Share of total ERAP1 weight mass: " + f"{100*imp_mass_e1:.1f}%"},
+    {"Check": "ERAP2 floor (<=0.005) share of 200,801 ref P1", "Value": f"{100*float(e2_floor.mean()):.1f}%", "Note": "12 measured floor residues + 1 imputed Cys (13 total)"},
+    {"Check": "Overall ref P1 basic {R, K} fraction", "Value": f"{100*float(ref_df['p1'].isin(['R','K']).mean()):.1f}%", "Note": f"{int(ref_df['p1'].isin(['R','K']).sum()):,} / {len(ref_df):,} entries"},
+])
+```
+
+```{r show-enzymology}
+show_tbl(py$weights_full, digits = 3, caption = "Table 2.1: Complete 20-residue ERAP1 (X-SIINFEKL), ERAP2 (X-ACC), and C-terminal (v_cterm) cleavage weights.")
+show_tbl(py$prior_audit, caption = "Table 2.2: Reference atlas P1 composition across imputed ERAP1 and floor-censored ERAP2 residues.")
+```
+
+**What do we see?**
+
+In the `200,801`-entry mono-allelic reference atlas (Tables 2.1 and 2.2), the four imputed `ERAP1` residues (`A, C, F, Q`) represent `20.8%` of mature `P1` positions and `34.1%` of total `ERAP1` cleavage weight mass (`Ala = 0.500`, `Phe = 0.500`, `Cys = 0.750`, `Gln = 0.160`). For `ERAP2`, `61.5%` of all reference `P1` residues fall onto the `13` amino acids sitting at the `0.005` `X`-ACC floor (`12` measured floor residues plus imputed `Cys`) and `7` above-floor residues sharing `6` distinct positive values (`H` and `Q` tied at `0.015`), while basic residues `{R, K}` make up `17.8%` (`35,752 / 200,801`) overall.
+
+---
+
+# Mono-Allelic Reference Score $T(h)$ Stability and `P1` Coverage Range
+
+### Rationale
+
+Across the `92` classical HLA-I alleles in the independent reference atlas, I inspect the stability of $T(h) = \frac{1}{3}(z(\pi_h) + z(\lambda_h) - z(\rho_h))$ across `500` bootstraps and `100` downsamples to the `n = 687` minimum allele depth, and compare baseline basic `{R, K}` P1 prevalence across key disease and comparator alleles (`HLA-B*51:01` vs. `HLA-A*03:01`).
+
+```{python reference-t-stability}
+nulls_tbl = pd.DataFrame([
+    {
+        "Enzyme": k.upper(),
+        "Spread_SD": round(nulls_json[k]["across_allele_sd"], 3),
+        "Median_Boot_SE": round(nulls_json[k]["median_within_allele_bootstrap_se"], 3),
+        "Bootstrap_SNR": round(nulls_json[k]["spread_to_noise_ratio"], 1),
+        "Depth_Floor_n": int(nulls_json[k]["depth_floor_n"]),
+        "Depth_Median_Rho": round(nulls_json[k]["depth_spearman_median"], 3),
+    }
+    for k in ("erap1", "erap2")
+])
+
+allele_p1 = ref_df.groupby("allele").agg(
+    n_lig=("peptide", "count"),
+    rk_frac=("p1", lambda s: float(s.isin(["R", "K"]).mean())),
+    e1_fav_frac=("p1", lambda s: float(s.isin(list("LMFAIYC")).mean())),
+).reset_index().merge(allele_df[["allele", "T_erap1", "T_erap2", "lambda", "rho"]], on="allele")
+```
+
+```{r show-t-stability}
+show_tbl(py$nulls_tbl, caption = "Table 2.3: Reference allele trimming score T(h) bootstrap signal-to-noise and 687-ligand depth invariance.")
+```
+
+```{r fig-ref-p1-range, fig.width=9.5, fig.height=4.2}
+ap <- py$allele_p1 |>
+  mutate(hl = case_when(
+    allele == "HLA-A*03:01" ~ "HLA-A*03:01",
+    allele == "HLA-B*51:01" ~ "HLA-B*51:01",
+    allele == "HLA-A*29:02" ~ "HLA-A*29:02",
+    allele == "HLA-B*27:05" ~ "HLA-B*27:05",
+    TRUE ~ "Other 88 alleles"
+  ))
+
+p1 <- ggplot(ap, aes(x = 100 * rk_frac)) +
+  geom_histogram(bins = 24, fill = LBLUE, color = "white") +
+  geom_vline(data = filter(ap, hl != "Other 88 alleles"), aes(xintercept = 100 * rk_frac, color = hl), linewidth = 1, linetype = "dashed") +
+  scale_color_manual(values = c("HLA-A*03:01" = NAVY, "HLA-B*51:01" = RED, "HLA-A*29:02" = TEAL, "HLA-B*27:05" = ORANGE)) +
+  labs(x = "Reference P1 basic {R, K} prevalence (%)", y = "Alleles (of 92)", color = "Allele", title = "ERAP2 substrate range across 92 alleles")
+
+p2 <- ggplot(ap, aes(x = 100 * e1_fav_frac)) +
+  geom_histogram(bins = 24, fill = "#B6C6D3", color = "white") +
+  geom_vline(data = filter(ap, hl != "Other 88 alleles"), aes(xintercept = 100 * e1_fav_frac, color = hl), linewidth = 1, linetype = "dashed") +
+  scale_color_manual(values = c("HLA-A*03:01" = NAVY, "HLA-B*51:01" = RED, "HLA-A*29:02" = TEAL, "HLA-B*27:05" = ORANGE)) +
+  labs(x = "Reference P1 ERAP1-favorable {L,M,F,A,I,Y,C} (%)", y = "Alleles (of 92)", color = "Allele", title = "ERAP1 favorable P1 range across 92 alleles")
+
+tagged(p1 + p2 + plot_layout(guides = "collect")) & theme(legend.position = "bottom")
+```
+
+**What do we see?**
+
+Across all `92` classical HLA class I alleles (Table 2.3 and Figure 2.1), $T(h)$ separates alleles with high sampling precision—bootstrap spread-to-noise ratio `11.4` for `ERAP1` (`SD = 0.376`, `median boot SE = 0.033`) and `16.7` for `ERAP2` (`SD = 0.462`, `SE = 0.028`)—and remains virtually invariant when downsampled to the `n = 687` minimum depth floor (`Spearman rho = 0.992` for `ERAP1`, `0.996` for `ERAP2`). Yet baseline `P1` substrate prevalence spans nearly two orders of magnitude across grooves: `{R, K}` rises from just `0.41%` (`7 / 1,698`) on `HLA-B*51:01` to `38.2%` (`751 / 1,965`) on `HLA-A*03:01`, predicting sharp allele-to-allele variation in permutation dispersion.
+
+---
+
+# Birdshot SILAC Permutations, Spread Ratio & The Alanine/Leucine Chemistry Gap
+
+### Rationale
+
+Testing our HC1-robust OLS model and `1,000`-draw residue-weight permutation framework on the `Venema Birdshot` `ERAP2`-knockout `DK1G8` (`anti-A29`) and serial `W6/32` (`pan-HLA`) captures directly reveals how fluorogenic `X`-ACC rates compare against three-class discretization, binary `{R, K}`, Sanz-Bravo's `{A, K, M, R, Q}` set (exact `15,504` five-residue enumeration), and both-channel SILAC restriction (`ko_abundance > 0`), while exposing the exact cellular behavior of alanine and leucine.
+
+```{python birdshot-silac-analysis}
+silac_rows = []
+for arm, label in [("A29_rep1", "DK1G8 Rep 1"), ("A29_rep2", "DK1G8 Rep 2"), ("W632_rep1", "W6/32 Rep 1"), ("W632_rep2", "W6/32 Rep 2")]:
+    u = silac_json["arms"][arm]["unmasked"]
+    for enc, enc_lbl in [("erap2_continuous", "Continuous X-ACC"), ("erap2_class", "Three-class (R,K=1; M,L=0.5)")]:
+        m = u[enc]
+        sf = u["scalefree_shuffle"][enc]
+        sr = sf["sd_D_observed"] / sf["sd_D_permuted_median"]
+        silac_rows.append({
+            "Capture": label,
+            "Encoding": enc_lbl,
+            "n": int(u["n"]),
+            "beta_D": round(m["beta_D"], 3),
+            "se_D": round(m["se"][1], 3),
+            "p_beta": round(sf["null"]["beta"]["p_right"], 4),
+            "p_t": round(sf["null"]["t"]["p_right"], 4),
+            "p_beta_sd": round(sf["null"]["beta_sd"]["p_right"], 4),
+            "Spread_Ratio": round(sr, 2),
+        })
+    fe = silac_json["arms"][arm]["deconvolution"]["fits"]["assigned_validated_allele_fe"]
+    sfe = fe["shuffle"]["erap2_continuous"]
+    silac_rows.append({
+        "Capture": label + " (Allele FE)",
+        "Encoding": "Continuous X-ACC",
+        "n": int(fe["n"]),
+        "beta_D": round(fe["beta_D_continuous"], 3),
+        "se_D": round(fe["se_D_continuous"], 3),
+        "p_beta": round(sfe["null"]["beta"]["p_right"], 4),
+        "p_t": round(sfe["null"]["t"]["p_right"], 4),
+        "p_beta_sd": round(sfe["null"]["beta_sd"]["p_right"], 4),
+        "Spread_Ratio": round(sfe["sd_D_observed"] / sfe["sd_D_permuted_median"], 2),
+    })
+silac_tbl = pd.DataFrame(silac_rows)
+
+# Compare encodings on DK1G8
+enc_rows = []
+for arm, tag in [("A29_rep1", "Rep. 1"), ("A29_rep2", "Rep. 2")]:
+    u = silac_json["arms"][arm]["unmasked"]
+    s = sens_json["silac_dk1g8"][arm]
+    for name, b, se, r2, pv in [
+        ("Continuous X-ACC", u["erap2_continuous"]["beta_D"], u["erap2_continuous"]["se"][1], u["erap2_continuous"]["r2"], u["scalefree_shuffle"]["erap2_continuous"]["null"]["beta"]["p_right"]),
+        ("Three-class (R,K=1; M,L=0.5)", u["erap2_class"]["beta_D"], u["erap2_class"]["se"][1], u["erap2_class"]["r2"], u["scalefree_shuffle"]["erap2_class"]["null"]["beta"]["p_right"]),
+        ("Binary basic {R, K}", u["erap2_rk_binary"]["beta_D"], u["erap2_rk_binary"]["se_D"], u["erap2_rk_binary"]["r2"], u["erap2_rk_binary"]["exact_two_residue_p_right"]),
+        ("Sanz-Bravo {A,K,M,R,Q}", s["sanzbravo_akmrq_binary"]["beta_D"], s["sanzbravo_akmrq_binary"]["se_D"], s["sanzbravo_akmrq_binary"]["r2"], s["sanzbravo_akmrq_binary"]["exact_5residue_p_right"]),
+        ("Both-channel X-ACC", s["both_channels_continuous"]["beta_D"], s["both_channels_continuous"]["se_D"], s["both_channels_continuous"]["r2"], s["both_channels_continuous"]["p_beta_right"]),
+    ]:
+        enc_rows.append({"Replicate": tag, "Encoding": name, "beta_D": round(b, 3), "se_D": round(se, 3), "R2_pct": round(100 * r2, 1), "Right_p": round(pv, 5)})
+enc_tbl = pd.DataFrame(enc_rows)
+
+# Per-residue shift profile on DK1G8
+per_r1 = silac_json["arms"]["A29_rep1"]["per_residue"]["by_residue"]
+per_r2 = silac_json["arms"]["A29_rep2"]["per_residue"]["by_residue"]
+res_df = weights_df[["residue", "w_erap2", "class_erap2"]].copy()
+res_df["rep1_n"]    = res_df["residue"].map(lambda a: per_r1[a]["n"])
+res_df["rep1_mean"] = res_df["residue"].map(lambda a: per_r1[a]["mean"])
+res_df["rep1_se"]   = res_df["residue"].map(lambda a: per_r1[a]["se"])
+res_df["rep1_med"]  = res_df["residue"].map(lambda a: per_r1[a]["median"])
+res_df["rep2_mean"] = res_df["residue"].map(lambda a: per_r2[a]["mean"])
+res_df["rep2_med"]  = res_df["residue"].map(lambda a: per_r2[a]["median"])
+res_df = res_df.sort_values("rep1_mean", ascending=False).reset_index(drop=True)
+rho_rep = float(res_df["rep1_mean"].corr(res_df["rep2_mean"], method="spearman"))
+```
+
+```{r show-birdshot}
+show_tbl(py$silac_tbl, caption = "Table 2.4: Venema Birdshot DK1G8 and W6/32 permutation tests across beta_D, scale-free t, and standardized beta_D*sd(D).")
+show_tbl(py$enc_tbl, caption = "Table 2.5: Encoding comparison and both-channel SILAC sensitivity on Birdshot DK1G8.")
+show_tbl(py$res_df, digits = 3, caption = "Table 2.6: Per-residue log2(KO/WT) means, SEs, and medians in DK1G8 Rep. 1 and Rep. 2.")
+```
+
+```{r fig-birdshot-residues, fig.width=10.5, fig.height=4.8}
+rdf <- py$res_df |>
+  mutate(residue = factor(residue, levels = residue),
+         bin_lbl = recode(class_erap2, favorable = "Fluor. high (R, K)", neutral = "Fluor. mid (M, L)", refractory = "Fluor. floor (16 aa)"))
+
+p_left <- ggplot(rdf, aes(x = residue)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = GRAY) +
+  geom_errorbar(aes(ymin = rep1_mean - rep1_se, ymax = rep1_mean + rep1_se, color = bin_lbl), width = 0.25, linewidth = 0.7) +
+  geom_point(aes(y = rep1_mean, color = bin_lbl), size = 2.6) +
+  geom_point(aes(y = rep2_mean, color = bin_lbl), shape = 15, size = 2.0, alpha = 0.65, position = position_nudge(x = 0.22)) +
+  geom_point(aes(y = rep1_med), shape = 95, size = 5, color = RED) +
+  scale_color_manual(values = c("Fluor. high (R, K)" = NAVY, "Fluor. mid (M, L)" = ORANGE, "Fluor. floor (16 aa)" = GRAY)) +
+  labs(x = "P1 residue (ordered by Rep. 1 mean)", y = expression(log[2]*"(KO/WT)"), color = "Coumarin bin", title = "Cellular P1 shifts vs. X-ACC bins")
+
+p_right <- ggplot(rdf, aes(x = rep1_mean, y = rep2_mean, color = bin_lbl, label = residue)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dotted", color = GRAY) +
+  geom_hline(yintercept = 0, color = "grey85") +
+  geom_vline(xintercept = 0, color = "grey85") +
+  geom_point(size = 2.6) +
+  geom_text(nudge_y = 0.1, size = 3.1, fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = c("Fluor. high (R, K)" = NAVY, "Fluor. mid (M, L)" = ORANGE, "Fluor. floor (16 aa)" = GRAY)) +
+  labs(x = "Rep. 1 mean log2(KO/WT)", y = "Rep. 2 mean log2(KO/WT)", color = NULL, title = sprintf("Replicate concordance (Spearman rho = %.2f)", py$rho_rep)) +
+  theme(legend.position = "none")
+
+tagged(p_left + p_right + plot_layout(widths = c(1.35, 1.0)))
+```
+
+**What do we see?**
+
+Tables 2.4–2.6 and Figure 2.2 establish both the predictive value and the chemistry boundary of purified `X`-ACC rates:
+
+1. **Continuous `X`-ACC vs. three-bin dilution:** On `DK1G8` (`anti-A29`), continuous `X`-ACC slopes reach `beta_D = +1.165` (`SE = 0.149`, `p_beta = 0.0040`, `p_t = 0.0050`, `n = 2,087`) in Replicate 1 and `+1.202` (`SE = 0.250`, `p_beta = 0.0090`, `n = 1,863`) in Replicate 2, and persist after pan-HLA `W6/32` allele fixed-effects deconvolution (`+1.058`, `p_beta = 0.0290`, `p_t = 0.0010` in Rep 1; `+1.083`, `p_beta = 0.0320`, `p_t = 0.0070` in Rep 2, where spread ratio expands to `1.96–1.98`). By contrast, three-bin discretization (`R, K = 1.0; M, L = 0.5`) misses the raw-slope null in `DK1G8` (`p_beta = 0.0629` and `0.1578`) because promoting leucine 18-fold (`0.028 -> 0.50`) mixes arginine/lysine accumulation with depleted leucine ligands (`-0.986` in Rep 1, `-1.255` in Rep 2; rank `#17` of 20). Dropping leucine/methionine to pure binary `{R, K}` restores sharp `R^2 = 5.2%` and `6.2%` (`exact p = 0.00526` and `0.01053`).
+2. **Alanine S1' backbone divergence & both-channel robustness:** Per-residue shifts replicate tightly across replicates (`Spearman rho = 0.91`; Table 2.6). Alanine jumps to `#2` by mean (`+0.762`, `n=144` in Rep 1; `+0.589`, `n=130` in Rep 2) and `#1` by median (`+0.943` and `+0.926`) despite sitting at the `0.005` coumarin floor, explaining why Sanz-Bravo's cellular `{A, K, M, R, Q}` set lifts `R^2` to `8.0%` and `8.3%` (`exact 5-aa p = 0.00058` and `0.00135` across `15,504` subsets). Removing `0.01`-floor light-missing entries (`both-channel SILAC`, `n = 1,970` and `1,697`) preserves positive slopes (`+0.783`, `R^2 = 11.2%`, `p = 0.041` and `+0.692`, `R^2 = 8.0%`, `p = 0.059`) and attenuates rare proline outliers (`-1.282` -> positive both-channel mean).
+
+**Decision point:**
+
+Having verified continuous coumarin tracking and diagnosed the alanine/leucine chemistry gap in Birdshot SILAC, we evaluate directional concordance across all `18` contrasts, joint upstream susceptibility $G_p^\star$, and multi-allelic deconvolution bounds in Report 03.
+
+---
+
+# Incremental $R^2$, Residualized Design Information, and Type-6 Quartiles
+
+```{python inc-r2-and-type6}
+import sys
+sys.path.insert(0, str(Path(".").resolve()))
+from report_helpers import res_json
+ledger = res_json("authoritative_ledger.json")
+t6 = ledger["allele_features_type6_check"]
+inc_rows = []
+for r in ledger["primary_22_contrasts"][:10]:
+    inc_rows.append({
+        "Cohort": r["cohort"],
+        "Contrast": r["contrast"],
+        "Encoding": r["encoding"],
+        "n": r["n"],
+        "R2_full": round(r["r2_full"], 4),
+        "R2_no_D": round(r["r2_without_D"], 4),
+        "Delta_R2": round(r["delta_r2"], 4),
+        "Partial_R2": round(r["partial_r2"], 4),
+        "Info_DtMzD": round(r["info_DtMzD"], 1),
+        "SD_D_res": round(r["sd_D_residualized"], 3),
+    })
+inc_df = pd.DataFrame(inc_rows)
+t6_df = pd.DataFrame([t6])
+```
+
+```{r show-inc-r2-type6}
+show_tbl(py$inc_df, caption = "Table 2.7: Incremental R2, partial R2, and residualized design information D' M_Z D across primary contrasts.")
+show_tbl(py$t6_df, digits = 16, caption = "Table 2.8: Hyndman-Fan type-6 (Weibull) quartile verification of the 92-allele composite scores.")
+```
+
+---
+
+# Covariate-Adjusted Per-Residue Shifts (`Table S1`) & Restricted Class / `{R, K}`-Adjusted Permutations (`Table S11B`)
+
+### Rationale
+
+To test whether cellular alanine enrichment in `DK1G8` could reflect confounding by peptide length, baseline MS1 intensity, precursor cleavage proxy $G_p$, or residual co-eluted non-A29 ligands—and whether continuous `ERAP2` specificity reflects more than coarse basic-vs-hydrophobic chemistry—we inspect (1) covariate- and donor-allele-adjusted per-residue shifts across both `DK1G8` replicates and on `HLA-A*29:02`-only ligands (`Table S1`), and (2) restricted within-physicochemical-class permutations (`108,000` class-preserving permutations) alongside continuous `w_ERAP2` fits holding binary `{R, K}` fixed (`Table S11 Panel B`).
+
+```{python adjusted-shifts-and-class-perms}
+coauthor_rev = res_json("coauthor_revision_analyses.json")
+t3_adj = coauthor_rev["task3_silac_adjusted_per_residue_and_fy_footprint"]["adjusted_per_residue"]
+adj_r1 = t3_adj["A29_rep1"]["whole"]["residues"]
+adj_r2 = t3_adj["A29_rep2"]["whole"]["residues"]
+a29_r1 = t3_adj["A29_rep1"]["A2902_only"]["residues"]
+a29_r2 = t3_adj["A29_rep2"]["A2902_only"]["residues"]
+
+adj_rows = []
+for aa in res_df["residue"]:
+    adj_rows.append({
+        "Residue": aa,
+        "Rep1_Unadj": round(per_r1[aa]["mean"], 3),
+        "Rep1_Adj_Mean": round(adj_r1[aa]["adjusted_mean"], 3),
+        "Rep1_Adj_SE": round(adj_r1[aa]["adjusted_se_HC1"], 3),
+        "Rep1_Adj_Rank": int(adj_r1[aa]["adjusted_rank"]),
+        "Rep2_Unadj": round(per_r2[aa]["mean"], 3),
+        "Rep2_Adj_Mean": round(adj_r2[aa]["adjusted_mean"], 3),
+        "Rep2_Adj_Rank": int(adj_r2[aa]["adjusted_rank"]),
+        "A29_Only_R1_Rank": int(a29_r1[aa]["adjusted_rank"]),
+        "A29_Only_R2_Rank": int(a29_r2[aa]["adjusted_rank"]),
+    })
+adj_tbl = pd.DataFrame(adj_rows)
+
+t7 = coauthor_rev["task7_physicochemical_and_rk_controlled_permutations"]["birdshot_continuous_erap2"]
+perm_rows = []
+for arm, lbl in [("A29_rep1", "DK1G8 Rep 1"), ("A29_rep2", "DK1G8 Rep 2")]:
+    wc = t7[arm]["within_physicochemical"]
+    rk = t7[arm]["RK_adjusted_within_RK_status"]
+    perm_rows.append({
+        "Capture": lbl,
+        "Beta_D": round(wc["fit"]["beta_D"], 3),
+        "Within_Class_p_beta": round(wc["permutation"]["beta"]["p_right"], 4),
+        "Within_Class_p_t": round(wc["permutation"]["t"]["p_right"], 4),
+        "Within_Class_p_bsd": round(wc["permutation"]["beta_sd"]["p_right"], 4),
+        "Beta_Cont_Given_RK": round(rk["fit"]["beta_D"], 3),
+        "SE_Cont_Given_RK": round(rk["fit"]["se_D"], 3),
+        "p_Cont_Given_RK": round(rk["permutation"]["beta"]["p_right"], 3),
+        "Beta_RK_Binary": round(rk["beta_RK"], 3),
+        "SE_RK_Binary": round(rk["se_RK"], 3),
+    })
+perm_class_tbl = pd.DataFrame(perm_rows)
+```
+
+```{r show-adjusted-and-class-perms}
+show_tbl(py$adj_tbl, caption = "Table 2.9 (Table S1): Covariate- and allele-adjusted per-residue log2(KO/WT) shifts and ranks in DK1G8 Rep. 1 and Rep. 2.")
+show_tbl(py$perm_class_tbl, caption = "Table 2.10 (Table S11 Panel B): Within-physicochemical-class permutations and binary {R, K}-adjusted continuous ERAP2 fits.")
+```
+
+**What do we see?**
+
+Covariate and donor-allele adjustment (Table 2.9) preserves `Arg` (`#1`, `+1.057` relative to grand mean in Rep 1; `+1.280` in Rep 2) and `Ala` (`#2`, `+0.800` in Rep 1; `+0.928` in Rep 2) as the top two accumulating residues across the whole `DK1G8` capture and places `Arg`, `Ala`, and `Lys` in the top three positions on `HLA-A*29:02`-only ligands. In Table 2.10 (`Table S11 Panel B`), restricting permutations to preserve physicochemical class (`basic`, `acidic`, `polar`, `hydrophobic`) keeps continuous `ERAP2` significant on `DK1G8` (`p_beta = 0.031`, `p_t = 0.033`, `p_bsd = 0.029` in Rep 1; `p_beta = 0.050`, `p_t = 0.055`, `p_bsd = 0.049` in Rep 2). Entering continuous $w_{\mathrm{ERAP2,cont}}$ alongside binary `{R, K}` confirms that within the fluorogenic *X*-ACC scale itself, the basic indicator dominates (`beta_RK = +0.940 +/- 0.178` in Rep 1; `+0.838 +/- 0.264` in Rep 2) while residual non-basic coumarin variation is small (`+0.264 +/- 0.209`, `p = 0.241` and `+0.365 +/- 0.347`, `p = 0.312`) because alanine sits at the `0.005` coumarin floor rather than its true cellular enrichment level.

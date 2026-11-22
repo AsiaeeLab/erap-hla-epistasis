@@ -1,0 +1,938 @@
+{
+ "n_rows": 1842,
+ "n_assigned_validated": 1494,
+ "per_allele_counts": {
+  "HLA-B*44:03": 764,
+  "HLA-A*01:01": 239,
+  "None": 232,
+  "HLA-B*57:01": 132,
+  "HLA-C*16:02": 91,
+  "HLA-A*02:01": 359,
+  "HLA-C*06:02": 25
+ },
+ "fits": {
+  "all_peptides_unmasked": {
+   "n": 1842,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.7488823455276219,
+   "se_D_star_no_log_wt": 0.16281942681409434,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1943850711218334,
+    "observed": {
+     "beta": 0.6061970632129795,
+     "t": 4.0528281868349785,
+     "beta_sd": 0.11783565924650155
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.0989010989010989,
+      "p_left": 0.9020979020979021,
+      "p_two_sided_abs": 0.21678321678321677,
+      "null_mean": -0.06578739217639222,
+      "null_sd": 0.49204352999966033,
+      "null_median": -0.1354108776763445,
+      "null_min": -1.5983014619659168,
+      "null_max": 1.441673775438746,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.20279720279720279,
+      "p_left": 0.7982017982017982,
+      "p_two_sided_abs": 0.48151848151848153,
+      "null_mean": -0.4851885766500481,
+      "null_sd": 4.834473312159503,
+      "null_median": -1.2512551844230124,
+      "null_min": -10.734767817957954,
+      "null_max": 13.57162483560789,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.16983016983016982,
+      "p_left": 0.8311688311688312,
+      "p_two_sided_abs": 0.3876123876123876,
+      "null_mean": -0.010383013134095112,
+      "null_sd": 0.12266835602471435,
+      "null_median": -0.03125716317184198,
+      "null_min": -0.24554916546708752,
+      "null_max": 0.33678306506190137,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.2484844983793065,
+    "sd_D_permuted_min": 0.13583105263494058,
+    "sd_D_permuted_max": 0.3431611504865805
+   },
+   "beta_D_star": 0.6061970632129795,
+   "se_D_star": 0.1495738371496039,
+   "p_D_star_positive": 2.53010827441698e-05,
+   "beta_G_star": 0.20955019174633652,
+   "se_G_star": 0.08534245195181386,
+   "p_G_star_negative": 0.9929636818627305,
+   "beta_length": 0.19266800376173257,
+   "r2": 0.16626610610494008,
+   "shuffle_p_D_star": 0.12287712287712288,
+   "depth_adjusted_beta_D_star": 0.5771811412529894,
+   "depth_adjusted_beta_G_star": 0.17546051166619475,
+   "median_y": -0.028110982788366507,
+   "median_abs_y": 0.8066777514530032
+  },
+  "all_peptides_masked": {
+   "n": 1836,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.749355280922367,
+   "se_D_star_no_log_wt": 0.1634983111537379,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.19430861672003766,
+    "observed": {
+     "beta": 0.6022714113006156,
+     "t": 4.014275110580844,
+     "beta_sd": 0.11702652481984746
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.0999000999000999,
+      "p_left": 0.9010989010989011,
+      "p_two_sided_abs": 0.2217782217782218,
+      "null_mean": -0.06586071746573972,
+      "null_sd": 0.4919962372695969,
+      "null_median": -0.137754965038475,
+      "null_min": -1.5998609240412458,
+      "null_max": 1.4466431967343145,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.2017982017982018,
+      "p_left": 0.7992007992007992,
+      "p_two_sided_abs": 0.4835164835164835,
+      "null_mean": -0.4863114915558143,
+      "null_sd": 4.824294214823568,
+      "null_median": -1.2710592491430526,
+      "null_min": -10.743125930511008,
+      "null_max": 13.549793346621774,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.16883116883116883,
+      "p_left": 0.8321678321678322,
+      "p_two_sided_abs": 0.3886113886113886,
+      "null_mean": -0.010390891147919554,
+      "null_sd": 0.12264014521635175,
+      "null_median": -0.031714323597085134,
+      "null_min": -0.24616740069783088,
+      "null_max": 0.33696785413546426,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24852283513464507,
+    "sd_D_permuted_min": 0.13571983642882057,
+    "sd_D_permuted_max": 0.34251017094230746
+   },
+   "beta_D_star": 0.6022714113006156,
+   "se_D_star": 0.15003242047689905,
+   "p_D_star_positive": 2.9814382747587387e-05,
+   "beta_G_star": 0.2109234396644735,
+   "se_G_star": 0.08559669237364648,
+   "p_G_star_negative": 0.9931331472614789,
+   "beta_length": 0.19273453536044038,
+   "r2": 0.16698968912380852,
+   "shuffle_p_D_star": 0.12187812187812187,
+   "depth_adjusted_beta_D_star": 0.5747421762542256,
+   "depth_adjusted_beta_G_star": 0.17784151200668333,
+   "median_y": -0.023681737231149136,
+   "median_abs_y": 0.8062786689227481
+  },
+  "validated_alleles_unmasked": {
+   "n": 1494,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.8378403169401846,
+   "se_D_star_no_log_wt": 0.18544312086358436,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.18914661211033484,
+    "observed": {
+     "beta": 0.7023629077037185,
+     "t": 4.048497799722214,
+     "beta_sd": 0.13284956446412216
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.08391608391608392,
+      "p_left": 0.9170829170829171,
+      "p_two_sided_abs": 0.18981018981018982,
+      "null_mean": -0.08042113379031174,
+      "null_sd": 0.538764533097231,
+      "null_median": -0.15520328086080534,
+      "null_min": -1.620492859430091,
+      "null_max": 1.5685078421612122,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.1918081918081918,
+      "p_left": 0.8091908091908092,
+      "p_two_sided_abs": 0.4785214785214785,
+      "null_mean": -0.5556145351998368,
+      "null_sd": 4.8083151867092315,
+      "null_median": -1.40637783447802,
+      "null_min": -10.168178097677053,
+      "null_max": 12.96130399019233,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.16183816183816183,
+      "p_left": 0.8391608391608392,
+      "p_two_sided_abs": 0.3756243756243756,
+      "null_mean": -0.012240985933382987,
+      "null_sd": 0.13385652099611398,
+      "null_median": -0.038423534933887345,
+      "null_min": -0.26055073830811615,
+      "null_max": 0.3564021249481173,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24679215939758312,
+    "sd_D_permuted_min": 0.12984201513969784,
+    "sd_D_permuted_max": 0.34940584240474465
+   },
+   "beta_D_star": 0.7023629077037185,
+   "se_D_star": 0.17348728897713883,
+   "p_D_star_positive": 2.577370935076614e-05,
+   "beta_G_star": 0.22547900759762762,
+   "se_G_star": 0.09139279700938649,
+   "p_G_star_negative": 0.9931901831637383,
+   "beta_length": 0.27713285770326457,
+   "r2": 0.16963499976690888,
+   "shuffle_p_D_star": 0.09490509490509491,
+   "depth_adjusted_beta_D_star": 0.6603968421841601,
+   "depth_adjusted_beta_G_star": 0.19177150958656852,
+   "median_y": -0.023681737231149136,
+   "median_abs_y": 0.8084871790632141
+  },
+  "validated_alleles_masked": {
+   "n": 1491,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.8431796625355351,
+   "se_D_star_no_log_wt": 0.1862266772867682,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.18900317495231425,
+    "observed": {
+     "beta": 0.7044250130853412,
+     "t": 4.045898518805463,
+     "beta_sd": 0.13313856398895502
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.08391608391608392,
+      "p_left": 0.9170829170829171,
+      "p_two_sided_abs": 0.18981018981018982,
+      "null_mean": -0.08080056388813674,
+      "null_sd": 0.5400392159153262,
+      "null_median": -0.15477514012815352,
+      "null_min": -1.6238070479586648,
+      "null_max": 1.5746708389061437,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.19080919080919082,
+      "p_left": 0.8101898101898102,
+      "p_two_sided_abs": 0.4805194805194805,
+      "null_mean": -0.5584132722363224,
+      "null_sd": 4.815978712303515,
+      "null_median": -1.4281018604653322,
+      "null_min": -10.179273890508199,
+      "null_max": 12.958080160933354,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.16283716283716285,
+      "p_left": 0.8381618381618382,
+      "p_two_sided_abs": 0.3756243756243756,
+      "null_mean": -0.012294440173773444,
+      "null_sd": 0.13415405650312304,
+      "null_median": -0.03829273659509776,
+      "null_min": -0.2611690334303631,
+      "null_max": 0.356611917926093,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.2468855652026225,
+    "sd_D_permuted_min": 0.12990794343992998,
+    "sd_D_permuted_max": 0.3488779394638728
+   },
+   "beta_D_star": 0.7044250130853412,
+   "se_D_star": 0.17410842358283377,
+   "p_D_star_positive": 2.6061405452429338e-05,
+   "beta_G_star": 0.22509896642938296,
+   "se_G_star": 0.09142825636940811,
+   "p_G_star_negative": 0.9930923142280036,
+   "beta_length": 0.2785535867452993,
+   "r2": 0.1710478025753559,
+   "shuffle_p_D_star": 0.11788211788211789,
+   "depth_adjusted_beta_D_star": 0.6622446532346787,
+   "depth_adjusted_beta_G_star": 0.1914335773053022,
+   "median_y": -0.02060160632536472,
+   "median_abs_y": 0.8082966546879417
+  },
+  "validated_alleles_unmasked_allele_fe": {
+   "n": 1494,
+   "allele_fixed_effects": [
+    "is_HLA-A*02:01",
+    "is_HLA-B*44:03",
+    "is_HLA-B*57:01"
+   ],
+   "beta_fe": {
+    "is_HLA-A*02:01": 0.15011274896433788,
+    "is_HLA-B*44:03": 0.4741975506377031,
+    "is_HLA-B*57:01": 0.31405961753001943
+   },
+   "beta_D_star_no_log_wt": 0.8378403169401846,
+   "se_D_star_no_log_wt": 0.18544312086358436,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.18914661211033484,
+    "observed": {
+     "beta": 0.8576703054600032,
+     "t": 4.994174691366509,
+     "beta_sd": 0.16222543258539562
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.04895104895104895,
+      "p_left": 0.952047952047952,
+      "p_two_sided_abs": 0.08591408591408592,
+      "null_mean": -0.0736518064995405,
+      "null_sd": 0.5274928910670589,
+      "null_median": -0.15755442975499245,
+      "null_min": -1.6016021205808064,
+      "null_max": 1.508852218607706,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.14185814185814186,
+      "p_left": 0.8591408591408591,
+      "p_two_sided_abs": 0.3276723276723277,
+      "null_mean": -0.49277709864322355,
+      "null_sd": 4.694625035914635,
+      "null_median": -1.3010706147600546,
+      "null_min": -9.717711046385071,
+      "null_max": 12.507035725772035,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.11788211788211789,
+      "p_left": 0.8831168831168831,
+      "p_two_sided_abs": 0.23376623376623376,
+      "null_mean": -0.011781148792463924,
+      "null_sd": 0.13174834218412043,
+      "null_median": -0.03580778816064378,
+      "null_min": -0.24889984378173105,
+      "null_max": 0.3450388399014554,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24679215939758312,
+    "sd_D_permuted_min": 0.12984201513969784,
+    "sd_D_permuted_max": 0.34940584240474465
+   },
+   "beta_D_star": 0.8576703054600032,
+   "se_D_star": 0.17173414196797487,
+   "p_D_star_positive": 2.9543948202361166e-07,
+   "beta_G_star": 0.2029279141251262,
+   "se_G_star": 0.09155596365761967,
+   "p_G_star_negative": 0.9866691643878509,
+   "beta_length": 0.2678650417584424,
+   "r2": 0.19234108939916317,
+   "shuffle_p_D_star": 0.06293706293706294,
+   "depth_adjusted_beta_D_star": 0.7824701632190638,
+   "depth_adjusted_beta_G_star": 0.16720045992899113,
+   "median_y": -0.023681737231149136,
+   "median_abs_y": 0.8084871790632141
+  },
+  "all_peptides_unmasked_allele_fe": {
+   "n": 1842,
+   "allele_fixed_effects": [
+    "is_HLA-A*02:01",
+    "is_HLA-B*44:03",
+    "is_HLA-B*57:01",
+    "is_HLA-C*06:02",
+    "is_HLA-C*16:02"
+   ],
+   "beta_fe": {
+    "is_HLA-A*02:01": 0.0023141796240970037,
+    "is_HLA-B*44:03": 0.32698023911323976,
+    "is_HLA-B*57:01": 0.17389888302705808,
+    "is_HLA-C*06:02": 1.240237269823785,
+    "is_HLA-C*16:02": 0.2726082616574486
+   },
+   "beta_D_star_no_log_wt": 0.7488823455276219,
+   "se_D_star_no_log_wt": 0.16281942681409434,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1943850711218334,
+    "observed": {
+     "beta": 0.6836204080067122,
+     "t": 4.575686367494868,
+     "beta_sd": 0.13288560163072152
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.07292707292707293,
+      "p_left": 0.9280719280719281,
+      "p_two_sided_abs": 0.15184815184815184,
+      "null_mean": -0.06485121675632248,
+      "null_sd": 0.48471558559161176,
+      "null_median": -0.1264897443378889,
+      "null_min": -1.5704230278131277,
+      "null_max": 1.3918562799582201,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.16583416583416583,
+      "p_left": 0.8351648351648352,
+      "p_two_sided_abs": 0.3906093906093906,
+      "null_mean": -0.46194192340009693,
+      "null_sd": 4.753723567248915,
+      "null_median": -1.2591810607034937,
+      "null_min": -10.435416394727987,
+      "null_max": 13.110873026495293,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.13886113886113885,
+      "p_left": 0.8621378621378621,
+      "p_two_sided_abs": 0.2997002997002997,
+      "null_mean": -0.01038133684116041,
+      "null_sd": 0.1209426508280657,
+      "null_median": -0.032162925822101326,
+      "null_min": -0.24126616479190421,
+      "null_max": 0.3283385482748512,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.2484844983793065,
+    "sd_D_permuted_min": 0.13583105263494058,
+    "sd_D_permuted_max": 0.3431611504865805
+   },
+   "beta_D_star": 0.6836204080067122,
+   "se_D_star": 0.14940281153513282,
+   "p_D_star_positive": 2.373305983492847e-06,
+   "beta_G_star": 0.1882888379579556,
+   "se_G_star": 0.08385478401863977,
+   "p_G_star_negative": 0.987629266719394,
+   "beta_length": 0.191641919295817,
+   "r2": 0.19198622339690308,
+   "shuffle_p_D_star": 0.07692307692307693,
+   "depth_adjusted_beta_D_star": 0.6235137367348313,
+   "depth_adjusted_beta_G_star": 0.15519715571713852,
+   "median_y": -0.028110982788366507,
+   "median_abs_y": 0.8066777514530032
+  },
+  "validated_alleles_unmasked_biological": {
+   "n": 1135,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.6880739398013682,
+   "se_D_star_no_log_wt": 0.2004685817182671,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1882224800334631,
+    "observed": {
+     "beta": 0.494935170055268,
+     "t": 2.6276434604153516,
+     "beta_sd": 0.09315792516358634
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.12987012987012986,
+      "p_left": 0.8711288711288712,
+      "p_two_sided_abs": 0.3226773226773227,
+      "null_mean": -0.0777288464735679,
+      "null_sd": 0.4652386230048576,
+      "null_median": -0.1293116276809724,
+      "null_min": -1.5388073604618204,
+      "null_max": 1.259479584027077,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.2217782217782218,
+      "p_left": 0.7792207792207793,
+      "p_two_sided_abs": 0.5784215784215784,
+      "null_mean": -0.5020953066780769,
+      "null_sd": 3.7817595225788754,
+      "null_median": -1.0760441068613202,
+      "null_min": -8.773759411059487,
+      "null_max": 9.712525340523904,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.1958041958041958,
+      "p_left": 0.8051948051948052,
+      "p_two_sided_abs": 0.4915084915084915,
+      "null_mean": -0.01142906896057924,
+      "null_sd": 0.11422213059155328,
+      "null_median": -0.03126269058552253,
+      "null_min": -0.23040521844498743,
+      "null_max": 0.308400318261453,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24691171747674032,
+    "sd_D_permuted_min": 0.1303511307155173,
+    "sd_D_permuted_max": 0.34966515569129947
+   },
+   "beta_D_star": 0.494935170055268,
+   "se_D_star": 0.18835704977152173,
+   "p_D_star_positive": 0.004298928963207044,
+   "beta_G_star": 0.2079956973003398,
+   "se_G_star": 0.1001458217818788,
+   "p_G_star_negative": 0.9810959140622248,
+   "beta_length": 0.25543239765877274,
+   "r2": 0.17318866733510274,
+   "shuffle_p_D_star": 0.14185814185814186,
+   "depth_adjusted_beta_D_star": 0.5367914501299957,
+   "depth_adjusted_beta_G_star": 0.16277264121386945,
+   "median_y": 0.02863700463706222,
+   "median_abs_y": 0.7546339935326145
+  },
+  "validated_alleles_unmasked_biological_allele_fe": {
+   "n": 1135,
+   "allele_fixed_effects": [
+    "is_HLA-A*02:01",
+    "is_HLA-B*44:03",
+    "is_HLA-B*57:01"
+   ],
+   "beta_fe": {
+    "is_HLA-A*02:01": 0.08264528570575749,
+    "is_HLA-B*44:03": 0.4319889114867416,
+    "is_HLA-B*57:01": 0.23941503687555138
+   },
+   "beta_D_star_no_log_wt": 0.6880739398013682,
+   "se_D_star_no_log_wt": 0.2004685817182671,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1882224800334631,
+    "observed": {
+     "beta": 0.630908047526143,
+     "t": 3.4256361098238988,
+     "beta_sd": 0.11875107737844064
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.07392607392607392,
+      "p_left": 0.9270729270729271,
+      "p_two_sided_abs": 0.15384615384615385,
+      "null_mean": -0.07170765739192941,
+      "null_sd": 0.44615801868412236,
+      "null_median": -0.13076723320238254,
+      "null_min": -1.527546604619432,
+      "null_max": 1.2057110768499442,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.16483516483516483,
+      "p_left": 0.8361638361638362,
+      "p_two_sided_abs": 0.4085914085914086,
+      "null_mean": -0.45057385829610996,
+      "null_sd": 3.6055706281136963,
+      "null_median": -1.0727207901934925,
+      "null_min": -8.600336441941542,
+      "null_max": 9.568069705759532,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.14385614385614387,
+      "p_left": 0.8571428571428571,
+      "p_two_sided_abs": 0.3166833166833167,
+      "null_mean": -0.011026390710993162,
+      "null_sd": 0.11006619028664104,
+      "null_median": -0.0316435954799424,
+      "null_min": -0.22871914845573127,
+      "null_max": 0.2967277558403717,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24691171747674032,
+    "sd_D_permuted_min": 0.1303511307155173,
+    "sd_D_permuted_max": 0.34966515569129947
+   },
+   "beta_D_star": 0.630908047526143,
+   "se_D_star": 0.18417252367139955,
+   "p_D_star_positive": 0.00030668076429406666,
+   "beta_G_star": 0.20563769352292907,
+   "se_G_star": 0.0995588200930734,
+   "p_G_star_negative": 0.9805616440883316,
+   "beta_length": 0.25052869563283287,
+   "r2": 0.19761851751707038,
+   "shuffle_p_D_star": 0.06493506493506493,
+   "depth_adjusted_beta_D_star": 0.654537829154973,
+   "depth_adjusted_beta_G_star": 0.16278247049511316,
+   "median_y": 0.02863700463706222,
+   "median_abs_y": 0.7546339935326145
+  },
+  "per_allele_A0101": {
+   "n": 239,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": -0.053222402611987116,
+   "se_D_star_no_log_wt": 0.23230359948286766,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.26462717016349563,
+    "observed": {
+     "beta": -0.10991394297708826,
+     "t": -0.47888158929656116,
+     "beta_sd": -0.02908621569153869
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.6063936063936064,
+      "p_left": 0.3946053946053946,
+      "p_two_sided_abs": 0.7892107892107892,
+      "null_mean": 0.013371007931970153,
+      "null_sd": 0.40056306688692483,
+      "null_median": -0.0018419253213522368,
+      "null_min": -1.0595154237339073,
+      "null_max": 1.6174857076811135,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.6183816183816184,
+      "p_left": 0.3826173826173826,
+      "p_two_sided_abs": 0.7662337662337663,
+      "null_mean": -0.05748945371588465,
+      "null_sd": 1.5929234974646003,
+      "null_median": -0.008297393064570321,
+      "null_min": -4.931920344730351,
+      "null_max": 4.726310721404159,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.6123876123876124,
+      "p_left": 0.3886113886113886,
+      "p_two_sided_abs": 0.7762237762237763,
+      "null_mean": 0.00025962017927694595,
+      "null_sd": 0.0985847706372482,
+      "null_median": -0.00046238031962861207,
+      "null_min": -0.2703595071039816,
+      "null_max": 0.2950351865670614,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.2543073389037178,
+    "sd_D_permuted_min": 0.14554995419736938,
+    "sd_D_permuted_max": 0.32629148431390514
+   },
+   "beta_D_star": -0.10991394297708826,
+   "se_D_star": 0.22952217298339464,
+   "p_D_star_positive": 0.6839885654306557,
+   "beta_G_star": 0.7188375747359049,
+   "se_G_star": 0.21673663583261266,
+   "p_G_star_negative": 0.9995444667038403,
+   "beta_length": 0.32586300823832376,
+   "r2": 0.17367005761189336,
+   "shuffle_p_D_star": 0.6173826173826173,
+   "depth_adjusted_beta_D_star": -0.03338064456286368,
+   "depth_adjusted_beta_G_star": 0.641929763537496,
+   "median_y": -0.34612845998320385,
+   "median_abs_y": 0.7081281826940532
+  },
+  "per_allele_A0201": {
+   "n": 359,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 1.9545269271353922,
+   "se_D_star_no_log_wt": 0.48292575772420165,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1558797313770118,
+    "observed": {
+     "beta": 1.6060849211873542,
+     "t": 3.8468790215386677,
+     "beta_sd": 0.25035608608335397
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.004995004995004995,
+      "p_left": 0.996003996003996,
+      "p_two_sided_abs": 0.006993006993006993,
+      "null_mean": -0.033890409636445316,
+      "null_sd": 0.634210466386851,
+      "null_median": -0.12988043386596929,
+      "null_min": -2.362584928250537,
+      "null_max": 1.944875180732488,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.09090909090909091,
+      "p_left": 0.9100899100899101,
+      "p_two_sided_abs": 0.1028971028971029,
+      "null_mean": -0.05863879865959564,
+      "null_sd": 2.4148728279567906,
+      "null_median": -0.5691284193088308,
+      "null_min": -4.6925577910919,
+      "null_max": 6.803378569187353,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.08091908091908091,
+      "p_left": 0.9200799200799201,
+      "p_two_sided_abs": 0.08591408591408592,
+      "null_mean": -0.003998157268869186,
+      "null_sd": 0.14725308182819136,
+      "null_median": -0.03315739255623086,
+      "null_min": -0.28430195060570196,
+      "null_max": 0.3968835603602973,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.24315976750622406,
+    "sd_D_permuted_min": 0.07024818174907824,
+    "sd_D_permuted_max": 0.352188810113239
+   },
+   "beta_D_star": 1.6060849211873542,
+   "se_D_star": 0.41750336108697156,
+   "p_D_star_positive": 5.981600145068296e-05,
+   "beta_G_star": 0.07997835301597837,
+   "se_G_star": 0.20640062428509973,
+   "p_G_star_negative": 0.650803570643838,
+   "beta_length": 1.0439595336637106,
+   "r2": 0.21284770469872238,
+   "shuffle_p_D_star": 0.014985014985014986,
+   "depth_adjusted_beta_D_star": 1.4769858115912433,
+   "depth_adjusted_beta_G_star": 0.08315157545878303,
+   "median_y": -0.3366501247724592,
+   "median_abs_y": 0.9161168383481626
+  },
+  "per_allele_B4403": {
+   "n": 764,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 1.6036929934971624,
+   "se_D_star_no_log_wt": 0.28951312144564645,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.1768489456393527,
+    "observed": {
+     "beta": 1.4285665234382405,
+     "t": 5.186401537506168,
+     "beta_sd": 0.2526404834457285
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.029970029970029972,
+      "p_left": 0.971028971028971,
+      "p_two_sided_abs": 0.07292707292707293,
+      "null_mean": -0.13718501189960142,
+      "null_sd": 0.8072909590880908,
+      "null_median": -0.21043127344914228,
+      "null_min": -2.587324982521605,
+      "null_max": 2.3233582716077184,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.14085914085914086,
+      "p_left": 0.8601398601398601,
+      "p_two_sided_abs": 0.34565434565434566,
+      "null_mean": -0.5827110499610473,
+      "null_sd": 4.896764751827744,
+      "null_median": -1.1805643842725082,
+      "null_min": -11.028901331711863,
+      "null_max": 13.907547874374062,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.0919080919080919,
+      "p_left": 0.9090909090909091,
+      "p_two_sided_abs": 0.1798201798201798,
+      "null_mean": -0.019677875143807633,
+      "null_sd": 0.18750860527137295,
+      "null_median": -0.047246882842549354,
+      "null_min": -0.39185712677514617,
+      "null_max": 0.4951901417461199,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.23784416564506433,
+    "sd_D_permuted_min": 0.08765261216644935,
+    "sd_D_permuted_max": 0.3748951901081687
+   },
+   "beta_D_star": 1.4285665234382405,
+   "se_D_star": 0.2754446436719887,
+   "p_D_star_positive": 1.0719814611699797e-07,
+   "beta_G_star": 0.007669595487998594,
+   "se_G_star": 0.12404974958377553,
+   "p_G_star_negative": 0.5246496080443595,
+   "beta_length": 0.1832662556818342,
+   "r2": 0.18385382279058649,
+   "shuffle_p_D_star": 0.030969030969030968,
+   "depth_adjusted_beta_D_star": 1.2333532343188482,
+   "depth_adjusted_beta_G_star": -2.0778306514951383e-05,
+   "median_y": 0.23250939983374722,
+   "median_abs_y": 0.8382383176022385
+  },
+  "per_allele_B5701": {
+   "n": 132,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": -0.07507563538687931,
+   "se_D_star_no_log_wt": 0.5651575604728519,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.13522376852263024,
+    "observed": {
+     "beta": -0.1583497385856149,
+     "t": -0.29824534152861887,
+     "beta_sd": -0.0214126483961202
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.7362637362637363,
+      "p_left": 0.2647352647352647,
+      "p_two_sided_abs": 0.5464535464535465,
+      "null_mean": -0.009377132680434665,
+      "null_sd": 0.27646625374504313,
+      "null_median": 0.009181457111744585,
+      "null_min": -1.3847614672557902,
+      "null_max": 0.7037521293450618,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.6533466533466533,
+      "p_left": 0.34765234765234765,
+      "p_two_sided_abs": 0.7362637362637363,
+      "null_mean": 0.00954409352387348,
+      "null_sd": 0.8149975406686497,
+      "null_median": 0.03240961550986777,
+      "null_min": -2.7833888039286983,
+      "null_max": 2.034200201589223,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.6533466533466533,
+      "p_left": 0.34765234765234765,
+      "p_two_sided_abs": 0.7312687312687313,
+      "null_mean": -0.0008882753343506005,
+      "null_sd": 0.05602828391473471,
+      "null_median": 0.0024078794709689907,
+      "null_min": -0.15762128795158967,
+      "null_max": 0.1371712800425332,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.23333949416088723,
+    "sd_D_permuted_min": 0.08420558485706452,
+    "sd_D_permuted_max": 0.3917237632024434
+   },
+   "beta_D_star": -0.1583497385856149,
+   "se_D_star": 0.5309378439039929,
+   "p_D_star_positive": 0.6172420410062652,
+   "beta_G_star": 0.4426394565345856,
+   "se_G_star": 0.24561494669309972,
+   "p_G_star_negative": 0.9642405301369523,
+   "beta_length": 0.29071858459858724,
+   "r2": 0.1862926622379666,
+   "shuffle_p_D_star": 0.7392607392607392,
+   "depth_adjusted_beta_D_star": -0.29813067177948704,
+   "depth_adjusted_beta_G_star": 0.39168571147590736,
+   "median_y": 0.0752811683878561,
+   "median_abs_y": 0.5945484739702193
+  },
+  "per_allele_C0602": {
+   "n": 25,
+   "skipped": "fewer than 60 ligands"
+  },
+  "per_allele_C1602": {
+   "n": 91,
+   "allele_fixed_effects": [],
+   "beta_fe": {},
+   "beta_D_star_no_log_wt": 0.8482969750937783,
+   "se_D_star_no_log_wt": 0.6460734897729672,
+   "scalefree_shuffle": {
+    "n_draws": 1000,
+    "cov_type": "HC1",
+    "sd_D_observed": 0.20868651915584283,
+    "observed": {
+     "beta": 0.5814989969048528,
+     "t": 1.1393595292093825,
+     "beta_sd": 0.12135100155668796
+    },
+    "null": {
+     "beta": {
+      "p_right": 0.14985014985014986,
+      "p_left": 0.8511488511488512,
+      "p_two_sided_abs": 0.3336663336663337,
+      "null_mean": -0.045798612498536624,
+      "null_sd": 0.5711056762804692,
+      "null_median": -0.06908007817219863,
+      "null_min": -1.817163590259049,
+      "null_max": 1.736761696073407,
+      "n_distinct_draws": 1000
+     },
+     "t": {
+      "p_right": 0.16983016983016982,
+      "p_left": 0.8311688311688312,
+      "p_two_sided_abs": 0.38161838161838163,
+      "null_mean": -0.08132286204337008,
+      "null_sd": 1.249211005010917,
+      "null_median": -0.13877633371072823,
+      "null_min": -3.4029292178645174,
+      "null_max": 3.799414206243063,
+      "n_distinct_draws": 1000
+     },
+     "beta_sd": {
+      "p_right": 0.19080919080919082,
+      "p_left": 0.8101898101898102,
+      "p_two_sided_abs": 0.4115884115884116,
+      "null_mean": -0.008125059633116638,
+      "null_sd": 0.13797803963072203,
+      "null_median": -0.014778296951733529,
+      "null_min": -0.3573044302778835,
+      "null_max": 0.41806164473883556,
+      "n_distinct_draws": 1000
+     }
+    },
+    "sd_D_permuted_median": 0.2445371670416106,
+    "sd_D_permuted_min": 0.11826797679007461,
+    "sd_D_permuted_max": 0.34954033748695074
+   },
+   "beta_D_star": 0.5814989969048528,
+   "se_D_star": 0.510373575677524,
+   "p_D_star_positive": 0.12727661432612547,
+   "beta_G_star": 0.09698920357163486,
+   "se_G_star": 0.3757858735316001,
+   "p_G_star_negative": 0.6018339734795873,
+   "beta_length": 0.4619734393362709,
+   "r2": 0.36644999107190657,
+   "shuffle_p_D_star": 0.17882117882117882,
+   "depth_adjusted_beta_D_star": 0.4191411833164369,
+   "depth_adjusted_beta_G_star": 0.014302716925393644,
+   "median_y": 0.10314685833836613,
+   "median_abs_y": 0.9162243605374263
+  }
+ },
+ "biological_replicate_filter": {
+  "rule": "at least two distinct biological samples quantified in each allotype arm",
+  "n_all_peptides_runs_rule": 1842,
+  "n_all_peptides_biological_rule": 1380,
+  "n_validated_runs_rule": 1494,
+  "n_validated_biological_rule": 1135
+ }
+}

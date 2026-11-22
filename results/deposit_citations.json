@@ -1,0 +1,621 @@
+{
+ "PXD008500": {
+  "accession": "PXD008500",
+  "pride": {
+   "title": "Ranking the contribution of ankylosing spondylitis-associated ERAP1 polymorphisms to shaping the HLA-B*27 peptidome",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.1074/mcp.ra117.000565",
+     "referenceLine": "Sanz-Bravo A, Alvarez-Navarro C, Mart\u00edn-Esteban A, Barnea E, Admon A, L\u00f3pez de Castro JA. Ranking the contribution of ankylosing spondylitis-associated ERAP1 polymorphisms to shaping the HLA-B*27 peptidome. Mol Cell Proteomics. 2018"
+    }
+   ]
+  },
+  "pmid_used": "29632046",
+  "doi_used": "10.1074/mcp.RA117.000565",
+  "pubmed": {
+   "title": "Ranking the Contribution of Ankylosing Spondylitis-associated Endoplasmic Reticulum Aminopeptidase 1 (ERAP1) Polymorphisms to Shaping the HLA-B*27 Peptidome.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1308-1323",
+   "doi": "10.1074/mcp.RA117.000565",
+   "n_authors": 6,
+   "authors": [
+    {
+     "family": "Sanz-Bravo",
+     "given": "Alejandro"
+    },
+    {
+     "family": "Alvarez-Navarro",
+     "given": "Carlos"
+    },
+    {
+     "family": "Mart\u00edn-Esteban",
+     "given": "Adrian"
+    },
+    {
+     "family": "Barnea",
+     "given": "Eilon"
+    },
+    {
+     "family": "Admon",
+     "given": "Arie"
+    },
+    {
+     "family": "L\u00f3pez de Castro",
+     "given": "Jos\u00e9 A"
+    }
+   ]
+  },
+  "crossref": {
+   "title": "Ranking the Contribution of Ankylosing Spondylitis-associated Endoplasmic Reticulum Aminopeptidase 1 (ERAP1) Polymorphisms to Shaping the HLA-B*27 Peptidome",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1308-1323",
+   "doi": "10.1074/mcp.ra117.000565",
+   "n_authors": 6,
+   "authors": [
+    {
+     "family": "Sanz-Bravo",
+     "given": "Alejandro",
+     "collective": null
+    },
+    {
+     "family": "Alvarez-Navarro",
+     "given": "Carlos",
+     "collective": null
+    },
+    {
+     "family": "Mart\u00edn-Esteban",
+     "given": "Adrian",
+     "collective": null
+    },
+    {
+     "family": "Barnea",
+     "given": "Eilon",
+     "collective": null
+    },
+    {
+     "family": "Admon",
+     "given": "Arie",
+     "collective": null
+    },
+    {
+     "family": "L\u00f3pez de Castro",
+     "given": "Jos\u00e9 A.",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "n_authors_pubmed": 6,
+   "n_authors_crossref": 6,
+   "given_or_family_mismatches": [],
+   "agree": true,
+   "reason": "agree"
+  }
+ },
+ "PXD007679": {
+  "accession": "PXD007679",
+  "pride": {
+   "title": "Allele-specific alterations in the peptidome underlie the joint association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.1074/mcp.ra118.000778",
+     "referenceLine": "Sanz-Bravo A, Martin-Esteban A, Kuiper JJW, Garc\u00eda-Peydr\u00f3 M, Barnea E, Admon A, L\u00f3pez de Castro JA. Allele-specific alterations in the peptidome underlie the joint association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy. Mol Cell Proteomics. 2018"
+    }
+   ]
+  },
+  "pmid_used": "29769354",
+  "doi_used": "10.1074/mcp.RA118.000778",
+  "pubmed": {
+   "title": "Allele-specific Alterations in the Peptidome Underlie the Joint Association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1564-1577",
+   "doi": "10.1074/mcp.RA118.000778",
+   "n_authors": 7,
+   "authors": [
+    {
+     "family": "Sanz-Bravo",
+     "given": "Alejandro"
+    },
+    {
+     "family": "Mart\u00edn-Esteban",
+     "given": "Adrian"
+    },
+    {
+     "family": "Kuiper",
+     "given": "Jonas J W"
+    },
+    {
+     "family": "Garc\u00eda-Peydr\u00f3",
+     "given": "Marina"
+    },
+    {
+     "family": "Barnea",
+     "given": "Eilon"
+    },
+    {
+     "family": "Admon",
+     "given": "Arie"
+    },
+    {
+     "family": "L\u00f3pez de Castro",
+     "given": "Jos\u00e9 A"
+    }
+   ]
+  },
+  "crossref": {
+   "title": "Allele-specific Alterations in the Peptidome Underlie the Joint Association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1564-1577",
+   "doi": "10.1074/mcp.ra118.000778",
+   "n_authors": 7,
+   "authors": [
+    {
+     "family": "Sanz-Bravo",
+     "given": "Alejandro",
+     "collective": null
+    },
+    {
+     "family": "Mart\u00edn-Esteban",
+     "given": "Adrian",
+     "collective": null
+    },
+    {
+     "family": "Kuiper",
+     "given": "Jonas J.W.",
+     "collective": null
+    },
+    {
+     "family": "Garc\u00eda-Peydr\u00f3",
+     "given": "Marina",
+     "collective": null
+    },
+    {
+     "family": "Barnea",
+     "given": "Eilon",
+     "collective": null
+    },
+    {
+     "family": "Admon",
+     "given": "Arie",
+     "collective": null
+    },
+    {
+     "family": "L\u00f3pez de Castro",
+     "given": "Jos\u00e9 A.",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "n_authors_pubmed": 7,
+   "n_authors_crossref": 7,
+   "given_or_family_mismatches": [],
+   "agree": true,
+   "reason": "agree"
+  }
+ },
+ "PXD024109": {
+  "accession": "PXD024109",
+  "pride": {
+   "title": "ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.3389/fimmu.2021.634441",
+     "referenceLine": "Venema WJ, Hiddingh S, de Boer JH, Claas FHJ, Mulder A, den Hollander AI, Stratikos E, Sarkizova S, van der Veken LT, Janssen GMC, van Veelen PA, Kuiper JJW. ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29. Front Immunol. 2021 12:634441"
+    }
+   ]
+  },
+  "pmid_used": "33717175",
+  "doi_used": "10.3389/fimmu.2021.634441",
+  "pubmed": {
+   "title": "ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29.",
+   "journal": "Front Immunol",
+   "year": "2021",
+   "volume": "12",
+   "pages": "634441",
+   "doi": "10.3389/fimmu.2021.634441",
+   "n_authors": 12,
+   "authors": [
+    {
+     "family": "Venema",
+     "given": "Wouter J"
+    },
+    {
+     "family": "Hiddingh",
+     "given": "Sanne"
+    },
+    {
+     "family": "de Boer",
+     "given": "Joke H"
+    },
+    {
+     "family": "Claas",
+     "given": "Frans H J"
+    },
+    {
+     "family": "Mulder",
+     "given": "Arend"
+    },
+    {
+     "family": "den Hollander",
+     "given": "Anneke I"
+    },
+    {
+     "family": "Stratikos",
+     "given": "Efstratios"
+    },
+    {
+     "family": "Sarkizova",
+     "given": "Siranush"
+    },
+    {
+     "family": "van der Veken",
+     "given": "Lars T"
+    },
+    {
+     "family": "Janssen",
+     "given": "George M C"
+    },
+    {
+     "family": "van Veelen",
+     "given": "Peter A"
+    },
+    {
+     "family": "Kuiper",
+     "given": "Jonas J W"
+    }
+   ]
+  },
+  "crossref": {
+   "title": "ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29",
+   "journal": "Frontiers in Immunology",
+   "year": "2021",
+   "volume": "12",
+   "pages": null,
+   "doi": "10.3389/fimmu.2021.634441",
+   "n_authors": 12,
+   "authors": [
+    {
+     "family": "Venema",
+     "given": "Wouter J.",
+     "collective": null
+    },
+    {
+     "family": "Hiddingh",
+     "given": "Sanne",
+     "collective": null
+    },
+    {
+     "family": "de Boer",
+     "given": "Joke H.",
+     "collective": null
+    },
+    {
+     "family": "Claas",
+     "given": "Frans H. J.",
+     "collective": null
+    },
+    {
+     "family": "Mulder",
+     "given": "Arend",
+     "collective": null
+    },
+    {
+     "family": "den Hollander",
+     "given": "Anneke I.",
+     "collective": null
+    },
+    {
+     "family": "Stratikos",
+     "given": "Efstratios",
+     "collective": null
+    },
+    {
+     "family": "Sarkizova",
+     "given": "Siranush",
+     "collective": null
+    },
+    {
+     "family": "van der Veken",
+     "given": "Lars T.",
+     "collective": null
+    },
+    {
+     "family": "Janssen",
+     "given": "George M. C.",
+     "collective": null
+    },
+    {
+     "family": "van Veelen",
+     "given": "Peter A.",
+     "collective": null
+    },
+    {
+     "family": "Kuiper",
+     "given": "Jonas J. W.",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "n_authors_pubmed": 12,
+   "n_authors_crossref": 12,
+   "given_or_family_mismatches": [],
+   "agree": true,
+   "reason": "agree"
+  }
+ },
+ "PXD056426": {
+  "accession": "PXD056426",
+  "pride": {
+   "title": "Deleterious knock-outs in the HLA class I antigen processing and presentation machinery induce distinct changes in the immunopeptidome",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.1016/J.MCPRO.2025.100951",
+     "referenceLine": null
+    }
+   ]
+  },
+  "pmid_used": "40113210",
+  "doi_used": "10.1016/J.MCPRO.2025.100951",
+  "pubmed": {
+   "title": "Deleterious KOs in the HLA Class I Antigen Processing and Presentation Machinery Induce Distinct Changes in the Immunopeptidome.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2025",
+   "volume": "24",
+   "pages": "100951",
+   "doi": "10.1016/j.mcpro.2025.100951",
+   "n_authors": 8,
+   "authors": [
+    {
+     "family": "Shapiro",
+     "given": "Ilja E"
+    },
+    {
+     "family": "Maschke",
+     "given": "Cl\u00e9lia"
+    },
+    {
+     "family": "Michaux",
+     "given": "Justine"
+    },
+    {
+     "family": "Pak",
+     "given": "Huisong"
+    },
+    {
+     "family": "Wessling",
+     "given": "Laura"
+    },
+    {
+     "family": "Verkerk",
+     "given": "Tamara"
+    },
+    {
+     "family": "Spaapen",
+     "given": "Robbert"
+    },
+    {
+     "family": "Bassani-Sternberg",
+     "given": "Michal"
+    }
+   ]
+  },
+  "crossref": {
+   "title": "Deleterious KOs in the HLA Class I Antigen Processing and Presentation Machinery Induce Distinct Changes in the Immunopeptidome",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2025",
+   "volume": "24",
+   "pages": "100951",
+   "doi": "10.1016/j.mcpro.2025.100951",
+   "n_authors": 8,
+   "authors": [
+    {
+     "family": "Shapiro",
+     "given": "Ilja E.",
+     "collective": null
+    },
+    {
+     "family": "Maschke",
+     "given": "Cl\u00e9lia",
+     "collective": null
+    },
+    {
+     "family": "Michaux",
+     "given": "Justine",
+     "collective": null
+    },
+    {
+     "family": "Pak",
+     "given": "Huisong",
+     "collective": null
+    },
+    {
+     "family": "Wessling",
+     "given": "Laura",
+     "collective": null
+    },
+    {
+     "family": "Verkerk",
+     "given": "Tamara",
+     "collective": null
+    },
+    {
+     "family": "Spaapen",
+     "given": "Robbert",
+     "collective": null
+    },
+    {
+     "family": "Bassani-Sternberg",
+     "given": "Michal",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "n_authors_pubmed": 8,
+   "n_authors_crossref": 8,
+   "given_or_family_mismatches": [],
+   "agree": true,
+   "reason": "agree"
+  }
+ },
+ "PXD012348": {
+  "accession": "PXD012348",
+  "pride": {
+   "title": "Redundancy and Complementarity between ERAP1 and ERAP2 Revealed by their Effects on the Beh\u00e7et\u2019s Disease-Associated HLA-B*51 Peptidome",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.1074/mcp.ra119.001515",
+     "referenceLine": "Guasp P, Lorente E, Mart\u00edn-Esteban A, Barnea E, Romania P, Fruci D, Kuiper JJW, Admon A, L\u00f3pez de Castro JA. Redundancy and Complementarity between ERAP1 and ERAP2 Revealed by their Effects on the Beh\u00e7et's Disease-Associated HLA-B*51 Peptidome. Mol Cell Proteomics. 2019"
+    }
+   ]
+  },
+  "pmid_used": null,
+  "doi_used": "10.1074/mcp.ra119.001515",
+  "pubmed": {
+   "error": "no PMID found"
+  },
+  "crossref": {
+   "title": "Redundancy and Complementarity between ERAP1 and ERAP2 Revealed by their Effects on the Behcet's Disease-associated HLA-B*51 Peptidome*[S]",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2019",
+   "volume": "18",
+   "pages": "1491-1510",
+   "doi": "10.1074/mcp.ra119.001515",
+   "n_authors": 9,
+   "authors": [
+    {
+     "family": "Guasp",
+     "given": "Pablo",
+     "collective": null
+    },
+    {
+     "family": "Lorente",
+     "given": "Elena",
+     "collective": null
+    },
+    {
+     "family": "Mart\u00edn-Esteban",
+     "given": "Adrian",
+     "collective": null
+    },
+    {
+     "family": "Barnea",
+     "given": "Eilon",
+     "collective": null
+    },
+    {
+     "family": "Romania",
+     "given": "Paolo",
+     "collective": null
+    },
+    {
+     "family": "Fruci",
+     "given": "Doriana",
+     "collective": null
+    },
+    {
+     "family": "Kuiper",
+     "given": "JonasJ.W.",
+     "collective": null
+    },
+    {
+     "family": "Admon",
+     "given": "Arie",
+     "collective": null
+    },
+    {
+     "family": "L\u00f3pez de Castro",
+     "given": "Jos\u00e9 A.",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "agree": false,
+   "reason": "one source did not resolve"
+  }
+ },
+ "PXD066752": {
+  "accession": "PXD066752",
+  "pride": {
+   "title": "ERAP1 allotypes 2 and 10 differentially regulate  the immunopeptidome of melanocytes",
+   "references": [
+    {
+     "pubmedId": null,
+     "doi": "10.1111/IMM.70056",
+     "referenceLine": null
+    }
+   ]
+  },
+  "pmid_used": null,
+  "doi_used": "10.1111/IMM.70056",
+  "pubmed": {
+   "error": "no PMID found"
+  },
+  "crossref": {
+   "title": "<scp>ERAP1</scp>\n                    Allotypes 2 and 10 Differentially Regulate the Immunopeptidome of Melanocytes",
+   "journal": "Immunology",
+   "year": "2025",
+   "volume": "177",
+   "pages": "398-412",
+   "doi": "10.1111/imm.70056",
+   "n_authors": 7,
+   "authors": [
+    {
+     "family": "Nikopaschou",
+     "given": "Martha",
+     "collective": null
+    },
+    {
+     "family": "Samiotaki",
+     "given": "Martina",
+     "collective": null
+    },
+    {
+     "family": "Kannavou",
+     "given": "Anna",
+     "collective": null
+    },
+    {
+     "family": "Angelis",
+     "given": "Nikolaos V.",
+     "collective": null
+    },
+    {
+     "family": "Tsitsilonis",
+     "given": "Ourania",
+     "collective": null
+    },
+    {
+     "family": "Panayotou",
+     "given": "George",
+     "collective": null
+    },
+    {
+     "family": "Stratikos",
+     "given": "Efstratios",
+     "collective": null
+    }
+   ]
+  },
+  "comparison": {
+   "agree": false,
+   "reason": "one source did not resolve"
+  }
+ }
+}

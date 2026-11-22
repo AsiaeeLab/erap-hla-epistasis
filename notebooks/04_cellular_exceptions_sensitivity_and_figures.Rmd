@@ -1,0 +1,368 @@
+---
+title: "Report 04: 2x2 Factorial ERAP1/ERAP2 Interaction, 69 Within-Genotype Replicate Splits, Spanning & Verification"
+subtitle: "Dissecting 721.221-B*51:01 DKO encodings & 2x2 interaction, 69 biological replicate splits, 7- & 8-pair spanning, and figure/invariant verification"
+author: "Amir Asiaee, Matthew S. Krantz, Simon A. Mallal, and Elizabeth J. Phillips"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    fig_width: 9.5
+    fig_height: 5.5
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.align = "center", dev = "png", dpi = 150
+)
+
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) Sys.setenv(RETICULATE_PYTHON = "/usr/bin/python3")
+Sys.setenv(OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", PYTHONDONTWRITEBYTECODE = "1")
+
+suppressPackageStartupMessages({
+  library(reticulate)
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+  library(kableExtra)
+})
+
+nz_env <- function(var, fallback) {
+  val <- Sys.getenv(var, unset = "")
+  if (nzchar(val)) val else fallback
+}
+DATA_DIR <- nz_env("DATA_CACHE", nz_env("DATA_DIR", if (dir.exists("../data/external")) "../data/external" else "../../data/external"))
+RES_DIR  <- nz_env("RESULTS_CACHE", nz_env("RESULTS_DIR", if (dir.exists("../results")) "../results" else "../../results"))
+FIG_DIR  <- nz_env("FIGURES_CACHE", nz_env("FIGURES_DIR", if (dir.exists("../figures")) "../figures" else "../../paper/figures"))
+REPO_DIR <- normalizePath(if (dir.exists("../src")) ".." else "../..", mustWork = FALSE)
+invisible(py_config())
+
+NAVY   <- "#1B4F72"
+BLUE   <- "#0072B2"
+ORANGE <- "#E67E22"
+LBLUE  <- "#85C1E9"
+GRAY   <- "#7F8C8D"
+TEAL   <- "#0F766E"
+RED    <- "#9A3F3F"
+
+theme_report <- function(base_size = 11.5) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 1),
+      axis.title       = element_text(size = base_size - 0.5),
+      axis.text        = element_text(size = base_size - 1.5, color = "grey20"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      legend.position  = "bottom",
+      legend.title     = element_text(size = base_size - 1.5),
+      legend.text      = element_text(size = base_size - 1.5),
+      plot.tag         = element_text(face = "bold", size = base_size + 1)
+    )
+}
+theme_set(theme_report())
+
+tagged <- function(p) {
+  p + plot_annotation(tag_levels = "A", tag_suffix = ".") &
+    theme(plot.tag = element_text(face = "bold", size = 13))
+}
+
+show_tbl <- function(x, caption = NULL, ...) {
+  kbl(x, caption = caption, booktabs = TRUE, ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, position = "left")
+}
+```
+
+[Back to Master Index](00_index.html) | [Previous: Report 03](03_multi_cohort_perturbations_and_alleles.html)
+
+```{python init-paths, include=FALSE}
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+RES = Path(r.RES_DIR)
+silac_json = json.loads((RES / "h1_silac_ko.json").read_text())
+b51_json   = json.loads((RES / "h1_b51_ko.json").read_text())
+a375_json  = json.loads((RES / "h5_a375.json").read_text())
+hap1_json  = json.loads((RES / "h7_hap1.json").read_text())
+b27_json   = json.loads((RES / "b27_haplotypes.json").read_text())
+h6_json    = json.loads((RES / "h6_spanning.json").read_text())
+```
+
+# Cellular Exceptions: `721.221--HLA-B*51:01` & Double-KO Clonal Drift
+
+### Rationale
+
+Why did `ERAP1` knockout reverse sign ($\beta_D = -0.327$) exclusively in the single-allele transfectant `721.221--HLA-B*51:01`, whereas complete `ERAP1` deletion in `HAP1` produced strongly positive slopes on `HLA-B*40:01` ($\beta_D = +0.891$)? I inspect two mechanisms directly: (1) `HLA-B*51:01`'s Pro2/Ala2 submotif split (since ERAP1 cannot cleave `X`-Pro bonds) combined with condition-linked detection dropout under the `>= 2` replicate completeness filter; and (2) single-clone CRISPR variability (`clone #1` vs. `clone #19` double knockouts) benchmarked against `P50` MS acquisition batches.
+
+```{python exceptions-and-sensitivity}
+ex = b51_json["exclusivity"]["ERAP1_KO"]
+excl_df = pd.DataFrame([
+    {"Partition": k, "Count": ex["counts"][k], "Favorable_ERAP1_P1_Pct": round(100 * ex["favorable_fraction"][k], 1)}
+    for k in ("kept", "ko_only", "ref_only", "neither")
+])
+
+diag_rows = [
+    {"Check": "Spread ratio: Birdshot DK1G8 Rep 1", "Scope": "Whole capture", "Value": round(silac_json["arms"]["A29_rep1"]["unmasked"]["scalefree_shuffle"]["erap2_continuous"]["sd_D_observed"] / silac_json["arms"]["A29_rep1"]["unmasked"]["scalefree_shuffle"]["erap2_continuous"]["sd_D_permuted_median"], 2), "Notes": "p_beta = 0.004 vs p_t = 0.005"},
+    {"Check": "Spread ratio: Guasp B*51:01 ERAP2 KO", "Scope": "0.94% basic P1", "Value": round(b51_json["contrasts"]["ERAP2_KO"]["unmasked"]["scalefree_shuffle"]["erap2_continuous"]["sd_D_observed"] / b51_json["contrasts"]["ERAP2_KO"]["unmasked"]["scalefree_shuffle"]["erap2_continuous"]["sd_D_permuted_median"], 2), "Notes": "p_beta = 0.300 vs p_t = 0.422"},
+    {"Check": "Spread ratio: Birdshot W6/32 HLA-A*03:01", "Scope": "48.1% basic P1", "Value": round(silac_json["arms"]["W632_rep1"]["deconvolution"]["fits"]["per_allele_A0301"]["shuffle"]["erap2_continuous"]["sd_D_observed"] / silac_json["arms"]["W632_rep1"]["deconvolution"]["fits"]["per_allele_A0301"]["shuffle"]["erap2_continuous"]["sd_D_permuted_median"], 2), "Notes": "p_t = 0.003"},
+    {"Check": "HAP1 biological prep filter + FE", "Scope": f"n={hap1_json['fits']['pooled_biological']['n']} (vs {hap1_json['fits']['pooled']['n']})", "Value": round(hap1_json["fits"]["pooled_biological"]["beta_D"], 3), "Notes": f"SE = {hap1_json['fits']['pooled_biological']['se_D']:.3f}"},
+    {"Check": "A-375 biological prep + FE", "Scope": f"n={a375_json['fits']['validated_alleles_unmasked_biological_allele_fe']['n']}", "Value": round(a375_json["fits"]["validated_alleles_unmasked_biological_allele_fe"]["beta_D_star"], 3), "Notes": f"SE = {a375_json['fits']['validated_alleles_unmasked_biological_allele_fe']['se_D_star']:.3f}"},
+]
+if "b2m_exclusion" in hap1_json:
+    hb = hap1_json["b2m_exclusion"]
+    diag_rows.append({"Check": "HAP1 B2M-KO exclusion (403/19,110 excl.)", "Scope": f"n={hb['pooled']['n']}", "Value": round(hb["pooled"]["beta_D"], 3), "Notes": f"SE = {hb['pooled']['se_D']:.3f}; B*40 pR = {hb['HLA-B*40:01']['scalefree_shuffle']['null']['beta']['p_right']:.3f}"})
+if "resolved_upstream_only" in b27_json["contrasts"]["hap8_over_hap2"]:
+    r8 = b27_json["contrasts"]["hap8_over_hap2"]
+    diag_rows.append({"Check": "B*27 Hap8/Hap2 resolved +1 only", "Scope": f"{r8['n_unresolved_upstream_defaults']} defaults excl., n={r8['resolved_upstream_only']['n']}", "Value": round(r8["resolved_upstream_only"]["beta_D"], 3), "Notes": f"SE = {r8['resolved_upstream_only']['se_D']:.3f}"})
+
+diag_df = pd.DataFrame(diag_rows)
+```
+
+```{r show-exceptions}
+show_tbl(py$excl_df, caption = "Table 4.1: Guasp 721.221-HLA-B*51:01 ERAP1-KO replicate-completeness partition and favorable P1 percentages.")
+show_tbl(py$diag_df, caption = "Table 4.2: Mass-spec sensitivity controls across spread ratios, biological prep filters, B2M-KO exclusion, and precursor defaults.")
+```
+
+---
+
+# Double-Knockout Additive/Multiplicative Encodings, $2\times 2$ Factorial ERAP1–ERAP2 Interaction (`Table S10`), and 69 Pairwise Within-Genotype Replicate Splits (`Table S11A`)
+
+### Rationale
+
+To test whether `ERAP1` and `ERAP2` act additively or synergistically as a heterodimer on `721.221--HLA-B*51:01` (`Table S10`), and to calibrate all reported perturbation slopes against an empirical zero-perturbation baseline across biological replicates (`Table S11 Panel A`), we evaluate: (1) additive ($w_{\mathrm{sum,class}}$) and multiplicative ($w_{\mathrm{prod,class}}, w_{\mathrm{prod,cont}}$) double-knockout encodings alongside the $2\times 2$ factorial interaction contrast $\Delta_{\mathrm{int},p} = y_{\mathrm{DKO},p} - y_{\mathrm{E1KO},p}$; and (2) all `69` pairwise within-genotype biological replicate splits across all `23` multi-replicate experimental arms in the seven-cohort compendium.
+
+```{python dko-2x2-and-rep-splits}
+import sys
+sys.path.insert(0, str(Path(".").resolve()))
+from report_helpers import res_json
+coauthor_rev = res_json("coauthor_revision_analyses.json")
+
+t1 = coauthor_rev["task1_b51_dko_and_2x2_interaction"]
+dko_rows = []
+for clone_k, clone_lbl in [("DOUBLE_KO_c1", "DKO clone #1 vs WT"), ("DOUBLE_KO_c19", "DKO clone #19 vs WT")]:
+    for enc_k, enc_lbl in [("w_max", "max(w_E1, w_E2)"), ("w_sum_class", "0.5*(c_E1 + c_E2)"), ("w_prod_class", "c_E1 * c_E2"), ("w_prod_cont", "w_E1 * w_E2 (unidentifiable)")]:
+        for sm in ("All", "Pro2", "Ala2"):
+            f = t1["contrasts"][clone_k][sm][enc_k]
+            dko_rows.append({
+                "Contrast": clone_lbl,
+                "Encoding": enc_lbl,
+                "Submotif": sm,
+                "n": int(f["n"]),
+                "beta_D": round(f["beta_D"], 3),
+                "se_D": round(f["se_D"], 3),
+                "Info_DtMzD": round(f["info_DtMzD"], 2),
+            })
+dko_df = pd.DataFrame(dko_rows)
+
+fac_rows = []
+for int_k, int_lbl in [("DOUBLE_KO_c1", "2x2 Interaction (c1)"), ("DOUBLE_KO_c19", "2x2 Interaction (c19)")]:
+    for sm in ("All", "Pro2", "Ala2"):
+        f = t1["four_arm_interactions"][int_k][sm]["w_max"]
+        fac_rows.append({
+            "Interaction_Contrast": int_lbl,
+            "Submotif": sm,
+            "n": int(f["n"]),
+            "beta_D_w_max": round(f["beta_D"], 3),
+            "se_D": round(f["se_D"], 3),
+            "p_two_sided": round(f["p_wald_two_sided"], 3),
+            "Info_DtMzD": round(f["info_DtMzD"], 2),
+        })
+fac_df = pd.DataFrame(fac_rows)
+
+t2 = coauthor_rev["task2_within_arm_replicate_splits"]
+rep_rows = []
+for coh_k, coh_v in t2["cohorts"].items():
+    pm = coh_v["summary"]["pair_mean"]
+    rep_rows.append({
+        "Cohort": coh_k,
+        "Pairwise_Splits": int(pm["n_splits"]),
+        "Median_Abs_Beta_D": round(pm["median_abs_beta_D"], 3),
+        "P95_Abs_Beta_D": round(pm["p95_abs_beta_D"], 3),
+        "Median_Abs_t_D": round(pm["median_abs_t_D"], 2),
+    })
+ov_pm = t2["summary"]["pair_mean"]
+rep_rows.append({
+    "Cohort": "All 7 multi-replicate cohorts combined (23 arms)",
+    "Pairwise_Splits": int(ov_pm["n_splits"]),
+    "Median_Abs_Beta_D": round(ov_pm["median_abs_beta_D"], 3),
+    "P95_Abs_Beta_D": round(ov_pm["p95_abs_beta_D"], 3),
+    "Median_Abs_t_D": round(ov_pm["median_abs_t_D"], 2),
+})
+rep_df = pd.DataFrame(rep_rows)
+```
+
+```{r show-dko-2x2-rep-splits}
+show_tbl(py$dko_df, caption = "Table 4.2b (Table S10): Double-knockout additive and multiplicative enzyme encodings across Pro2 and Ala2 submotifs.")
+show_tbl(py$fac_df, caption = "Table 4.2c (Table S10): 2x2 factorial ERAP1 x ERAP2 interaction contrasts on 721.221-HLA-B*51:01.")
+show_tbl(py$rep_df, caption = "Table 4.2d (Table S11 Panel A): Empirical distribution of 69 pairwise within-genotype biological replicate splits across 23 multi-replicate experimental arms.")
+```
+
+**What do we see?**
+
+1. **Additive vs. multiplicative DKO encodings and $2\times 2$ factorial interaction (`Table S10`, Tables 4.2b–4.2c):** Within the dominant `Pro2` submotif ($n = 687$), additive class (`0.5*(c_E1 + c_E2)`) and multiplicative class (`c_E1 * c_E2`) encodings yield positive trimming slopes across both double-knockout clones (`+0.466` to `+0.761`), matching `max(w_E1, w_E2)` (`+0.594` and `+0.593`). In the $2\times 2$ factorial interaction contrast ($\Delta_{\mathrm{int},p} = y_{\mathrm{DKO},p} - y_{\mathrm{E1KO},p}$), the interaction slope is null within `Pro2` (`+0.125 +/- 0.141`, $p = 0.376$ for clone #1; `+0.132 +/- 0.123`, $p = 0.283$ for clone #19), while continuous multiplicative weights ($w_{\mathrm{E1}} w_{\mathrm{E2}}$) collapse to residualized design information $D^\top M_Z D = 0.13\text{--}0.24 < 5.0$ because `<1%` of `HLA-B*51:01` ligands carry basic P1 residues.
+2. **69 pairwise within-genotype biological replicate splits (`Table S11 Panel A`, Table 4.2d):** Across all `69` within-genotype splits (`23` multi-replicate arms), the overall median $|\beta_D|$ is `0.150` (`median |t| = 1.24`, `median Delta R^2 = 0.10%`). Crucially, in normalized DIA and spectral-count cohorts (`A-375`, `Shapiro HAP1`, `Aranha HAP1`, and `PF97387`), the median within-genotype $|\beta_D|$ is only `0.044` to `0.133`—`5.3` to `6.7` times smaller than the corresponding enzyme-perturbation slopes (`0.588` to `0.733`). In non-normalized label-free MaxQuant DDA deposits (`721.221-HLA-B*51:01` and `GM` lymphoblastoid lines), replicate-split variation is larger (`0.214` to `0.440`), reinforcing why paired within-experiment ratios and P2-submotif stratification are essential.
+
+**What do we see?**
+
+Tables 4.1 and 4.2 isolate the biophysical and statistical boundaries explaining our cellular exceptions and verifying robustness:
+
+1. **`721.221--HLA-B*51:01` completeness bias & Pro2/Ala2 motif split:** Applying the `>= 2` replicate rule drops `1,325` of `2,642` canonical peptides; wild-type-restricted dropouts (`n = 268`) carry `37.7%` ERAP1-favorable P1 residues compared with `29.3%` in the `1,317` retained peptides, showing differential missingness alongside ERAP1's inability to cleave `X`-Pro2 bonds in an overexpressed single-allele transfectant.
+2. **Outcome-blind spread ratios:** On basic-depleted `721.221--HLA-B*51:01` (`0.94%` R/K), the continuous `ERAP2` predictor compresses to spread ratio `0.38` (`p_beta = 0.300`, `p_t = 0.422`), whereas basic-rich `HLA-A*03:01` (`48.1%` R/K) in `W6/32` expands spread ratio to `2.70` (`p_t = 0.003`).
+3. **Biological preparation, `B2M`-KO carryover, and precursor controls:** Counting biological preparations preserves positive *ERAP1* slopes in `HAP1` (`n = 6,038`, `beta_D = +0.530`, SE `0.100`) and `A-375` (`n = 1,135`, `beta_D* = +0.631`, SE `0.184`). Removing the `403` `HAP1` peptides overlapping `B2M`-KO DIA runs retains `n = 6,201` ligands with `beta_D = +0.439` (`SE = 0.097`; `HLA-B*40:01` right-tail `p = 0.013` in the code-deposit pipeline, matching the manuscript's `+0.443` sensitivity note). Removing `408` unresolved `+1` precursor defaults in `B*27 Hap8 vs. Hap2` (`n = 3,428`) leaves the cross-line contrast at `-0.030` (`SE = 0.152`).
+
+---
+
+# Repertoire P1 Spanning Across `92` Alleles & Seven Curated Disease Pairs
+
+### Rationale
+
+Finally, I evaluate whether raw bulk `P1` favorable-residue repertoire spanning $S(h, e)$ across the `92` classical HLA-I reference alleles separates four reported MHC-I-opathy pairs (`HLA-B*27:05 x ERAP1`, `HLA-B*51:01 x ERAP1`, `HLA-C*06:02 x ERAP1`, `HLA-A*29:02 x ERAP2`) from three unreported or published-null comparators (`HLA-B*51:01 x ERAP2`, `HLA-B*52:01 x ERAP1/2`) via exact one-sided combinatorial permutation ($\binom{7}{4} = 35$ labelings).
+
+```{python disease-spanning}
+h6_df = pd.DataFrame(h6_json["pairs"])
+h6_tbl = h6_df[["allele", "enzyme", "reported", "S", "percentile"]].copy()
+h6_tbl["allele"] = h6_tbl["allele"].astype(str).str.replace("*", "\\*", regex=False)
+h6_tbl["S_pct"] = (100 * h6_tbl["S"]).round(1)
+h6_tbl["percentile"] = h6_tbl["percentile"].round(1)
+```
+
+```{r show-spanning}
+show_tbl(py$h6_tbl[, c("allele", "enzyme", "reported", "S_pct", "percentile")], caption = "Table 4.3: Repertoire P1 spanning proportions and within-enzyme percentiles across seven curated allele-enzyme pairs.")
+```
+
+```{r fig-spanning, fig.width=9.2, fig.height=4.2}
+h6_plot <- py$h6_df |>
+  mutate(Pair = paste0(gsub("HLA-", "", allele), " x ", toupper(enzyme)),
+         Pair = factor(Pair, levels = Pair[order(percentile)]),
+         Group = ifelse(reported, "Reported MHC-I-opathy (n=4)", "Unreported / Null (n=3)"))
+
+ggplot(h6_plot, aes(x = percentile, y = Pair, fill = Group)) +
+  geom_col(width = 0.6) +
+  geom_vline(xintercept = 50, linetype = "dashed", color = GRAY) +
+  scale_fill_manual(values = c("Reported MHC-I-opathy (n=4)" = RED, "Unreported / Null (n=3)" = GRAY)) +
+  xlim(0, 100) +
+  labs(x = "Within-enzyme P1 spanning percentile (92 HLA-I alleles)", y = NULL, fill = NULL,
+       title = sprintf("7-pair disease spanning (exact permutation p = %.3f)", py$h6_json$exact_permutation_p_one_sided))
+```
+
+**What do we see?**
+
+Across the seven curated pairs (Table 4.3 and Figure 4.1), the four reported MHC-I-opathy pairs average the `54.1st` within-enzyme spanning percentile versus `26.4th` for the three comparator pairs (`+27.7` percentile gap), yet exact combinatorial permutation across all `35` labelings leaves bulk P1 spanning inconclusive (`p = 0.114`). While `HLA-B*51:01` separates `ERAP1` (`83.7th` percentile, `S = 52.2%`) cleanly from `ERAP2` (`6.5th`, `S = 0.4%`) and both `HLA-B*52:01` nulls sit below enzyme medians (`29.3rd` and `43.5th`), canonical risk pairs `HLA-B*27:05 x ERAP1` (`32.6th`, `29.5%`) and `HLA-A*29:02 x ERAP2` (`30.4th`, `5.1%`) sit in the lowest tertile, showing that bulk P1 prevalence alone cannot predict epistasis across alleles.
+
+---
+
+# Deposited Manuscript Figures & Summary Contrast Table
+
+### Rationale
+
+Before locking the analytical conclusions, I verify every figure artifact (`fig1_shuffle.pdf`, `fig2_direction.pdf`, `fig2_residues.pdf`, `fig4_deconvolution.pdf`, `fig5_spanning.pdf`, and `graphical_abstract.pdf`) alongside the complete multi-cohort `table_all_contrasts_summary.csv` generated by `03_make_figures_tables.py` without printing host paths.
+
+```{python check-manuscript-artifacts}
+FIG_ROOT = Path(r.FIG_DIR)
+expected_artifacts = [
+    ("Graphical Abstract", "graphical_abstract.pdf"),
+    ("Figure 1 (Shuffle & Spread)", "fig1_shuffle.pdf"),
+    ("Figure 2 (Residues & Ala)", "fig2_residues.pdf"),
+    ("Figure 3 (Cross-Cohort Slopes)", "fig2_direction.pdf"),
+    ("Figure 4 (Allele Deconvolution)", "fig4_deconvolution.pdf"),
+    ("Figure 5 (7-Pair Spanning)", "fig5_spanning.pdf"),
+    ("Figure 6 (External & Submotif)", "fig6_external_submotif.pdf"),
+    ("All-Contrasts Summary CSV", "table_all_contrasts_summary.csv"),
+]
+art_rows = []
+for lbl, fn in expected_artifacts:
+    fp = FIG_ROOT / fn
+    ex_flag = fp.exists()
+    art_rows.append({
+        "Artifact": lbl,
+        "Filename": fn,
+        "Exists": ex_flag,
+        "Size_KB": round(fp.stat().st_size / 1024.0, 1) if ex_flag else 0.0,
+    })
+art_df = pd.DataFrame(art_rows)
+import sys
+sys.path.insert(0, str(Path(".").resolve()))
+from report_helpers import res_json, resolve_roots
+_roots = resolve_roots()
+csv_p = next((p for p in [_roots["r1"] / "table_all_contrasts_summary.csv", _roots["tables"] / "table_all_contrasts_summary.csv", FIG_ROOT / "table_all_contrasts_summary.csv"] if p.exists()), FIG_ROOT / "table_all_contrasts_summary.csv")
+all_con_df = pd.read_csv(csv_p) if csv_p.exists() else pd.DataFrame()
+```
+
+```{r show-artifacts}
+show_tbl(py$art_df, caption = "Table 4.4: Artifact audit across all six manuscript PDF figures and the deposited contrast summary CSV.")
+if (nrow(py$all_con_df) > 0) {
+  show_tbl(py$all_con_df, digits = 3, caption = "Table 4.5: Complete 22-row multi-cohort contrast ledger loaded from table_all_contrasts_summary.csv.")
+}
+```
+
+**What do we see?**
+
+All `7 / 7` manuscript PDF figures (`22 KB` to `75 KB`) and `table_all_contrasts_summary.csv` (`22` cohort-contrast-encoding rows spanning `Venema_SILAC`, `Guasp_B5101`, `Nikopaschou_A375`, `Shapiro_HAP1`, `SanzBravo_PF97387`, `SanzBravo_B27`, and `SanzBravo_GM`, Tables 4.4–4.5) are present and non-empty with reproduced directional estimates matching Reports `02` and `03`.
+
+---
+
+# Automated Verification Checks & Conclusions
+
+```{python verify-summary}
+ledger = res_json("authoritative_ledger.json")
+t6 = ledger["allele_features_type6_check"]
+ar = ledger["aranha2026_validation"]
+b51s = ledger["b51_submotif_and_sensitivities"]["b51_submotif"]
+tob = ledger["silac_tobit_and_dedup"]["arms"]
+
+b1 = silac_json['arms']['A29_rep1']['unmasked']['erap2_continuous']['beta_D']
+b2 = silac_json['arms']['A29_rep2']['unmasked']['erap2_continuous']['beta_D']
+ala_m = silac_json['arms']['A29_rep1']['per_residue']['by_residue']['A']['rank_by_mean']
+ala_md = silac_json['arms']['A29_rep1']['per_residue']['by_residue']['A']['rank_by_median']
+b51_e1 = b51_json['contrasts']['ERAP1_KO']['unmasked']['beta_D']
+b51_e2 = b51_json['contrasts']['ERAP2_KO']['unmasked']['beta_D']
+b51_cc = b51_json['clone_control']['all_ligands']['beta_D']
+a375_b = a375_json['fits']['validated_alleles_unmasked_allele_fe']['beta_D_star']
+hap1_b = hap1_json['fits']['pooled']['beta_D']
+h6_p = h6_json['exact_permutation_p_one_sided']
+ar_unt = ar['states']['UNT']['fits']['pooled_allele_fe']['beta_D']
+ar_ifn = ar['states']['IFNG']['fits']['pooled_allele_fe']['beta_D']
+pro2_b = b51s['contrasts']['ERAP1_KO_vs_WT_erap1_continuous']['Pro2']['beta_D']
+
+ver_rows = [
+    {"Check": "DK1G8 Rep 1 / Rep 2 continuous beta_D > 1.0", "Value": f"{b1:+.3f} / {b2:+.3f}", "Passed": bool(b1 > 1.0 and b2 > 1.0)},
+    {"Check": "DK1G8 Ala rank (mean == 2, median == 1)", "Value": f"#{ala_m} / #{ala_md}", "Passed": bool(ala_m == 2 and ala_md == 1)},
+    {"Check": "B*51:01 ERAP1 KO < 0, ERAP2 KO > 0, c1 vs c19 > 0", "Value": f"{b51_e1:+.3f} / {b51_e2:+.3f} / {b51_cc:+.3f}", "Passed": bool(b51_e1 < 0 and b51_e2 > 0 and b51_cc > 0)},
+    {"Check": "A-375 & HAP1 ERAP1 beta_D > 0.4", "Value": f"{a375_b:+.3f} / {hap1_b:+.3f}", "Passed": bool(a375_b > 0.4 and hap1_b > 0.4)},
+    {"Check": "7-pair spanning exact one-sided p == 4/35", "Value": f"{h6_p:.6f}", "Passed": bool(abs(h6_p - 4.0/35.0) < 1e-12)},
+    {"Check": "92-allele Weibull type-6 max abs err < 4e-16", "Value": f"{max(t6['max_abs_err_T_erap1'], t6['max_abs_err_T_erap2']):.2e}", "Passed": bool(max(t6['max_abs_err_T_erap1'], t6['max_abs_err_T_erap2']) < 4e-16)},
+    {"Check": "SILAC WT>0 dedup order diff == 0 across all 4 captures", "Value": str(sum(v['dedup_audit']['n_diff_buggy_vs_fixed'] for v in tob.values())), "Passed": bool(all(v['dedup_audit']['n_diff_buggy_vs_fixed'] == 0 for v in tob.values()))},
+    {"Check": "Aranha 2026 external UNT & IFNG pooled beta_D > 0.2", "Value": f"{ar_unt:+.3f} / {ar_ifn:+.3f}", "Passed": bool(ar_unt > 0.2 and ar_ifn > 0.2)},
+    {"Check": "B*51:01 Pro2 within-submotif ERAP1 KO beta_D > 0", "Value": f"{pro2_b:+.3f}", "Passed": bool(pro2_b > 0.0)},
+]
+assert all(r["Passed"] for r in ver_rows), f"Verification invariant failed: {ver_rows}"
+
+ver_tbl = pd.DataFrame(ver_rows)
+```
+
+```{r show-ver}
+show_tbl(py$ver_tbl, caption = "Table 4.6: Verification of key quantitative invariants across all generated result files.")
+```
+
+# Conclusions
+
+**What we found.** Continuous fluorogenic `ERAP2` cleavage rates predict cellular N-terminal ligand accumulation beyond `1,000` random amino-acid weight permutations in `Venema Birdshot` `DK1G8` captures (`+1.165`, `p = 0.004`; `+1.202`, `p = 0.009`) and post-A29 pan-HLA `W6/32` captures after allele fixed effects (`+1.058`, `p = 0.029`; `+1.083`, `p = 0.032`). Across six single-enzyme isogenic perturbation arms, five agree positively (adding `Guasp B*51:01 ERAP2 KO`, `PF97387` rescue, `A-375` ERAP1 allotypes, and `HAP1` *ERAP1* KO), while `721.221--HLA-B*51:01` *ERAP1* KO reverses (`-0.327`) amid `Pro2/Ala2` cleavage blocking and replicate-completeness attrition. Across replicates, alanine accumulates sharply (`#2` mean, `#1` median) despite sitting at the `0.005` coumarin assay floor, explaining why Sanz-Bravo's `{A, K, M, R, Q}` classification achieves `R^2 = 8.0%–8.3%`.
+
+**What this means.** These quantitative bounds establish three quantitative rules for immunopeptidomic epistasis studies: (1) single-residue coumarin substrates lack S1$'$ peptide-backbone recognition for alanine and must not replace peptide-backbone enzymology; (2) single CRISPR clones (`c1 vs. c19 = +0.359`), `P1` coverage scarcity (`0.94%` basic `P1` yielding spread ratio `0.38`), and genotype-dependent deconvolution swings (`12x` for `HLA-C*03:04`) rival biological effect sizes unless calibrated explicitly; and (3) positive upstream susceptibility $G_p^\star$ in `A-375` (`+0.203`) and `HAP1` (`+0.290`) points toward multi-step over-trimming rather than single-cut ligand generation.
+
+**Caveats and limitations.** All OLS slopes measure conditional relative abundance shifts across retained peptides rather than surface copy counts; the Birdshot SILAC panel relies on two biological replicates from one donor under fixed WT-heavy/KO-light labeling; `HAP1` KO and WT runs occupy separate MS acquisition batches; and length exposure $\lambda_h$ uses a strict `>= 10`-mer cutoff.
+
+**Next experimental steps.** Resolving causal allele-by-enzyme epistasis $\Delta_{\text{int}} = (\beta_{D,h_1} - \beta_{D,h_2})$ cleanly requires pairing a matched 20-peptide intact-backbone `ERAP2` kinetic library with multi-clone `ERAP1`/`ERAP2` knockouts engineered inside an isogenic class I-null cell line expressing single disease-associated versus neutral HLA class I alleles under reciprocal SILAC labeling.

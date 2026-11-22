@@ -1,0 +1,222 @@
+{
+ "what": "Allele-level correspondence between T(h) and per-allele response (both median|y_p| and beta_D)",
+ "systems": {
+  "KO_donor_W632_rep1_ERAP2": {
+   "enzyme": "erap2",
+   "n_alleles_with_both": 4,
+   "alleles": [
+    {
+     "allele": "HLA-A*29:02",
+     "n": 393,
+     "T": -0.6372952287915857,
+     "R_median_abs_y": 0.5649048483799026,
+     "beta_D": 0.6477568915390358
+    },
+    {
+     "allele": "HLA-A*03:01",
+     "n": 1639,
+     "T": 0.6873452977253599,
+     "R_median_abs_y": 0.5782141654724543,
+     "beta_D": 0.5746725923086434
+    },
+    {
+     "allele": "HLA-B*40:01",
+     "n": 1194,
+     "T": 0.8260183437231413,
+     "R_median_abs_y": 1.0214797274104515,
+     "beta_D": 1.5634014958607334
+    },
+    {
+     "allele": "HLA-B*44:03",
+     "n": 3035,
+     "T": 0.25878648359219947,
+     "R_median_abs_y": 0.7824085649273732,
+     "beta_D": 1.8073929361998307
+    }
+   ],
+   "endpoint_R_median_abs_y": {
+    "rho": 0.7999999999999998,
+    "n_labelings": 24,
+    "n_at_least_observed": 4,
+    "p_exact_one_sided": 0.16666666666666666,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "endpoint_beta_D": {
+    "rho": 0.0,
+    "n_labelings": 24,
+    "n_at_least_observed": 13,
+    "p_exact_one_sided": 0.5416666666666666,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "rho": 0.0,
+   "n_labelings": 24,
+   "n_at_least_observed": 13,
+   "p_exact_one_sided": 0.5416666666666666,
+   "smallest_attainable_p": 0.041666666666666664,
+   "can_reach_0.05": true
+  },
+  "KO_donor_W632_rep2_ERAP2": {
+   "enzyme": "erap2",
+   "n_alleles_with_both": 4,
+   "alleles": [
+    {
+     "allele": "HLA-A*29:02",
+     "n": 316,
+     "T": -0.6372952287915857,
+     "R_median_abs_y": 0.5582608971419141,
+     "beta_D": 0.6665495894436351
+    },
+    {
+     "allele": "HLA-A*03:01",
+     "n": 1712,
+     "T": 0.6873452977253599,
+     "R_median_abs_y": 0.6148451031156562,
+     "beta_D": 0.6008944060096518
+    },
+    {
+     "allele": "HLA-B*40:01",
+     "n": 1176,
+     "T": 0.8260183437231413,
+     "R_median_abs_y": 1.0739104073677241,
+     "beta_D": 1.6000153347826342
+    },
+    {
+     "allele": "HLA-B*44:03",
+     "n": 3189,
+     "T": 0.25878648359219947,
+     "R_median_abs_y": 0.8703872618695303,
+     "beta_D": 1.9102310890793244
+    }
+   ],
+   "endpoint_R_median_abs_y": {
+    "rho": 0.7999999999999998,
+    "n_labelings": 24,
+    "n_at_least_observed": 4,
+    "p_exact_one_sided": 0.16666666666666666,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "endpoint_beta_D": {
+    "rho": 0.0,
+    "n_labelings": 24,
+    "n_at_least_observed": 13,
+    "p_exact_one_sided": 0.5416666666666666,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "rho": 0.0,
+   "n_labelings": 24,
+   "n_at_least_observed": 13,
+   "p_exact_one_sided": 0.5416666666666666,
+   "smallest_attainable_p": 0.041666666666666664,
+   "can_reach_0.05": true
+  },
+  "HAP1_ERAP1_knockout": {
+   "enzyme": "erap1",
+   "n_alleles_with_both": 3,
+   "alleles": [
+    {
+     "allele": "HLA-A*02:01",
+     "n": 2164,
+     "T": 0.2514549169919506,
+     "R_median_abs_y": 1.2940039043284617,
+     "beta_D": 0.28426120455939163
+    },
+    {
+     "allele": "HLA-B*40:01",
+     "n": 3451,
+     "T": 0.4703908888802844,
+     "R_median_abs_y": 1.20660730776199,
+     "beta_D": 0.8907531685284439
+    },
+    {
+     "allele": "HLA-C*03:04",
+     "n": 645,
+     "T": 0.37932472425826597,
+     "R_median_abs_y": 1.4558567117185546,
+     "beta_D": -0.24841762393407088
+    }
+   ],
+   "endpoint_R_median_abs_y": {
+    "rho": -0.4999999999999999,
+    "n_labelings": 6,
+    "n_at_least_observed": 5,
+    "p_exact_one_sided": 0.8333333333333334,
+    "smallest_attainable_p": 0.16666666666666666,
+    "can_reach_0.05": false
+   },
+   "endpoint_beta_D": {
+    "rho": 0.4999999999999999,
+    "n_labelings": 6,
+    "n_at_least_observed": 3,
+    "p_exact_one_sided": 0.5,
+    "smallest_attainable_p": 0.16666666666666666,
+    "can_reach_0.05": false
+   },
+   "rho": 0.4999999999999999,
+   "n_labelings": 6,
+   "n_at_least_observed": 3,
+   "p_exact_one_sided": 0.5,
+   "smallest_attainable_p": 0.16666666666666666,
+   "can_reach_0.05": false
+  },
+  "A375_ERAP1_allotype": {
+   "enzyme": "erap1",
+   "n_alleles_with_both": 4,
+   "alleles": [
+    {
+     "allele": "HLA-A*01:01",
+     "n": 239,
+     "T": 0.48413781354223456,
+     "R_median_abs_y": 0.7081281826940532,
+     "beta_D": -0.10991394297708826
+    },
+    {
+     "allele": "HLA-A*02:01",
+     "n": 359,
+     "T": 0.2514549169919506,
+     "R_median_abs_y": 0.9161168383481626,
+     "beta_D": 1.6060849211873542
+    },
+    {
+     "allele": "HLA-B*44:03",
+     "n": 764,
+     "T": 0.2226071698330333,
+     "R_median_abs_y": 0.8382383176022385,
+     "beta_D": 1.4285665234382405
+    },
+    {
+     "allele": "HLA-B*57:01",
+     "n": 132,
+     "T": 0.04306000411497376,
+     "R_median_abs_y": 0.5945484739702193,
+     "beta_D": -0.1583497385856149
+    }
+   ],
+   "endpoint_R_median_abs_y": {
+    "rho": 0.3999999999999999,
+    "n_labelings": 24,
+    "n_at_least_observed": 9,
+    "p_exact_one_sided": 0.375,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "endpoint_beta_D": {
+    "rho": 0.3999999999999999,
+    "n_labelings": 24,
+    "n_at_least_observed": 9,
+    "p_exact_one_sided": 0.375,
+    "smallest_attainable_p": 0.041666666666666664,
+    "can_reach_0.05": true
+   },
+   "rho": 0.3999999999999999,
+   "n_labelings": 24,
+   "n_at_least_observed": 9,
+   "p_exact_one_sided": 0.375,
+   "smallest_attainable_p": 0.041666666666666664,
+   "can_reach_0.05": true
+  }
+ }
+}

@@ -1,0 +1,268 @@
+---
+title: "HLA class I anchor architecture determines which ERAP1 and ERAP2 trimming preferences reach the cell surface"
+subtitle: "Report 00 — Master Study Index, Biological & Mathematical Formulation, 7-Cohort Inventory & Navigation Hub"
+author: "Amir Asiaee, Matthew S. Krantz, Simon A. Mallal, and Elizabeth J. Phillips"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    fig_width: 9.5
+    fig_height: 5.2
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.align = "center", dev = "png", dpi = 150
+)
+
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) Sys.setenv(RETICULATE_PYTHON = "/usr/bin/python3")
+Sys.setenv(OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", PYTHONDONTWRITEBYTECODE = "1")
+
+suppressPackageStartupMessages({
+  library(reticulate)
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+  library(kableExtra)
+})
+
+nz_env <- function(var, fallback) {
+  val <- Sys.getenv(var, unset = "")
+  if (nzchar(val)) val else fallback
+}
+DATA_DIR <- nz_env("DATA_CACHE", nz_env("DATA_DIR", if (dir.exists("../data/external")) "../data/external" else "../../data/external"))
+RES_DIR  <- nz_env("RESULTS_CACHE", nz_env("RESULTS_DIR", if (dir.exists("../results")) "../results" else "../../results"))
+REPO_DIR <- normalizePath(if (dir.exists("../src")) ".." else "../..", mustWork = FALSE)
+invisible(py_config())
+
+NAVY   <- "#1B4F72"
+BLUE   <- "#0072B2"
+ORANGE <- "#E67E22"
+LBLUE  <- "#85C1E9"
+GRAY   <- "#7F8C8D"
+TEAL   <- "#0F766E"
+RED    <- "#9A3F3F"
+
+theme_report <- function(base_size = 11.5) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 1),
+      axis.title       = element_text(size = base_size - 0.5),
+      axis.text        = element_text(size = base_size - 1.5, color = "grey20"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      legend.position  = "bottom",
+      legend.title     = element_text(size = base_size - 1.5),
+      legend.text      = element_text(size = base_size - 1.5),
+      plot.tag         = element_text(face = "bold", size = base_size + 1)
+    )
+}
+theme_set(theme_report())
+
+tagged <- function(p) {
+  p + plot_annotation(tag_levels = "A", tag_suffix = ".") &
+    theme(plot.tag = element_text(face = "bold", size = 13))
+}
+
+show_tbl <- function(x, caption = NULL, ...) {
+  kbl(x, caption = caption, booktabs = TRUE, ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, position = "left")
+}
+```
+
+```{python init-paths, include=FALSE}
+import json
+import sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path('.').resolve()))
+from report_helpers import res_json, resolve_roots
+
+_roots = resolve_roots()
+DATA_ROOT = _roots["data"]
+RES_ROOT  = _roots["results"]
+REPO_ROOT = _roots["repo"]
+
+def load_sens():
+    for fn in ("sensitivity_checks.json", "astra_gate_sensitivities.json"):
+        try:
+            return res_json(fn)
+        except FileNotFoundError:
+            pass
+    return {}
+```
+
+# Executive Summary
+
+**Bottom line: Continuous purified fluorogenic `ERAP2` cleavage rates predict cellular HLA class I N-terminal ligand accumulation across isogenic *ERAP2*-knockout captures (`beta_D = +1.165`, `p = 0.004` and `+1.202`, `p = 0.009`), single-enzyme trimming slopes agree positively across five of six discovery perturbation arms, and locked `ERAP1` weights transfer out of sample to basal (`+0.244`) and IFN-$\gamma$-stimulated (`+0.264`) `HAP1` cells while preserving the `HLA-B*40:01 > HLA-A*02:01 > HLA-C*03:04` hierarchy; simultaneously, P2-anchor stratification (`Pro2` vs. `Ala2`) resolves the `HLA-B*51:01` Simpson's paradox, while an alanine substrate-chemistry gap, clonal drift (`+0.359`), `HLA-B*51:01` baseline P1 scarcity (`0.94%` basic P1), and a twelvefold genotype-dependent swing in `HLA-C*03:04` deconvolution recall set quantitative design bounds for cross-allele inference.**
+
+Analyzing `20` quantitative contrasts across seven public mass-spectrometry cohorts (`12` cell lines and `200,801` mono-allelic reference ligands across `92` alleles) revealed a biochemical divergence hidden inside standard fluorogenic summaries. In the Birdshot lymphoblastoid line (`HLA-A*29:02+`), alanine-initiated peptides accumulate almost as strongly upon *ERAP2* deletion as arginine-initiated peptides (`+0.762` mean / `+0.943` median in Replicate 1; `+0.589` / `+0.926` in Replicate 2; `#2` by mean and `#1` by median in both replicates, remaining `#2` after covariate and donor-allele adjustment), even though purified single-residue coumarin assays (`Ala-ACC`) sit flat at the `0.005` resolution limit. Discretizing those coumarin rates into three bins diluted the signal (`p = 0.063` and `0.158`) by elevating leucine 18-fold (`0.028 -> 0.50`), whereas Sanz-Bravo's cellular `{A, K, M, R, Q}` classification reached `R^2 = 8.0%` and `8.3%` (`p = 0.00058` and `0.00135` across all `15,504` five-residue sets). Across natural cell lines, *ERAP1* loss in `A-375` (`beta_D* = +0.858`), *ERAP1* deletion in `Shapiro HAP1` (`+0.470`), out-of-sample *ERAP1* deletion in `Aranha HAP1` (`+0.244` basal, `+0.264` IFN-$\gamma$), and lentiviral *ERAP2* rescue in `PF97387` (`+0.215` three-class, `+0.389` continuous) align positively, while decomposing `721.221--HLA-B*51:01` *ERAP1* KO (`-0.327` pooled) by its P2 anchor recovers positive trimming within the dominant `Pro2` submotif (`+0.425` in *ERAP1* KO, `+0.594` and `+0.593` in double-KO clones) and when P2-submotif fixed effects are included (`+0.208`, `+0.416`, `+0.483`).
+
+# Biological Question and Mathematical Formulation
+
+## Layer 1 — Everyday-English Biology
+
+Proteasomal cleavage breaks cytosolic proteins into short **cytosolic peptide precursors** that are pumped into the endoplasmic reticulum (ER) through the `TAP1/TAP2` peptide transporter. Inside the ER, two zinc aminopeptidases—`ERAP1` and `ERAP2`—snip one amino acid at a time off the starting tip (the N-terminal `P1` position) in direct kinetic race with `HLA` class I molecules (`HLA-A`, `HLA-B`, `HLA-C`) waiting to load 8-to-11-residue ligands for cell-surface display. Human genetic studies repeatedly find disease epistasis where `ERAP1` or `ERAP2` variants alter autoimmune or drug-hypersensitivity risk only in carriers of specific HLA alleles—such as `HLA-A*29:02` in birdshot chorioretinopathy, `HLA-B*27` in ankylosing spondylitis, and `HLA-B*51` in Behcet disease.
+
+Yet purified enzyme kinetics measured in test tubes differ sharply by substrate chemistry (`X`-SIINFEKL intact 9-mers for `ERAP1` versus single-residue `X`-ACC fluorogenic coumarin substrates for `ERAP2`), and different HLA grooves allow drastically different fractions of peptides to carry preferred `P1` residues. We asked how faithfully purified biochemical cleavage rates predict cellular HLA-I ligand remodeling across `18` quantitative contrasts, and how substrate chemistry, clonal drift, allele `P1` coverage, and multi-allelic deconvolution bound what can be inferred.
+
+## Layer 2 — Pure Mathematical Formulation
+
+For each standard amino acid $a \in \mathcal{A}$ ($|\mathcal{A}| = 20$), purified enzymology defines fixed N-terminal cleavage weights $w(a) \in [0, 1]$: continuous `X`-SIINFEKL initial cleavage rates normalized to leucine for `ERAP1` ($16$ assayed, $4$ imputed), continuous `X`-ACC fluorogenic coumarin hydrolysis rates normalized to arginine for `ERAP2` ($7$ distinct values above the $0.005$ floor), three-class discretizations (`1.0` for `{R, K}`, `0.5` for `{M, L}`, `0.0` otherwise), binary `{R, K}`, and Sanz-Bravo's `{A, K, M, R, Q}` set.
+
+Across the independent `92`-allele mono-allelic reference atlas ($L_h$, $200{,}801$ entries, $130{,}606$ distinct sequences), each allele $h$ receives three baseline scores:
+
+1. Mean P1 destruction susceptibility: $\pi_h = \sum_{a \in \mathcal{A}} \hat{f}_h(a)\,w(a)$.
+2. Length headroom: $\lambda_h = \frac{1}{|L_h|} \sum_{p \in L_h} \mathbb{I}(|p| \ge 10)$.
+3. Precursor self-sufficiency: $\rho_h$, the fraction of uniquely proteome-mapped ligands whose $+1$ N-extended precursor $u(p)\cdot p$ achieves MHCflurry `2.2.0` percentile rank $\le 2.0\%$ on allele $h$.
+
+Standardizing across the 92 alleles by median and IQR yields the composite trimming score:
+$$
+T(h) \;=\; \frac{1}{3}\big(z(\pi_h) + z(\lambda_h) - z(\rho_h)\big).
+$$
+For every experimental contrast oriented so positive outcomes indicate relative enrichment at lower enzyme activity, $y_p = \log_2(A_{\mathrm{low},p} / A_{\mathrm{high},p})$, we fit peptide-level HC1-robust OLS:
+$$
+y_p \;=\; \beta_0 + \beta_D\,D_p + \beta_G\,G_p + \beta_L\,\mathrm{len}_p + \beta_A \log_{10} A_p \;(+\; \text{allele FE}) \;+\; \varepsilon_p,
+$$
+where $D_p = w(p_1)$ and precursor vulnerability uses either binary $G_p = \mathbb{I}(\mathrm{rank}_h(u(p)\cdot p) > 2.0\% \wedge |p| \ge 9)$ or continuous/class upstream cleavage $G_p^{\star} = w(u(p))$. Across $1{,}000$ permutations of $w$ across the 20 amino acids, we compute right-tail probabilities for raw $\beta_D$, scale-free $t = \beta_D / \mathrm{SE}(\beta_D)$, and standardized $\beta_D \cdot \mathrm{sd}(D)$, bounded by the outcome-blind **spread ratio** $\mathrm{sd}(D) / \mathrm{median\ permuted\ sd}(D)$.
+
+## Terms Used Here
+
+- **TAP (`TAP1/TAP2`):** The ER peptide transporter that translocates **cytosolic peptide precursors** (proteasomal cleavage products, never intact proteins) from the cytosol into the ER lumen.
+- **P1 residue & $+1$ upstream residue ($u(p)$):** The N-terminal residue of a presented MHC-I peptide (`P1`) and the immediate flanking residue removed prior to presentation (`+1`).
+- **`X`-ACC fluorogenic coumarin substrate:** Single amino-acid substrate linked to 7-amino-4-carbamoylmethylcoumarin occupying the S1$'$ pocket instead of a peptide backbone.
+- **Spread ratio:** Observed predictor dispersion $\mathrm{sd}(D)$ divided by median permuted $\mathrm{sd}(D)$ across residue-weight shuffles; measures how severely an allele's `P1` repertoire limits statistical power.
+- **Multi-allelic deconvolution (`rank_1 <= 2%`, `rank_2 >= 2 * rank_1`):** Computational assignment of peptides eluted from 3-to-6-allele pan-HLA captures (`W6/32`) to a single validated donor allele.
+
+---
+
+# Public Cohort Inventory and Report Navigation
+
+```{python build-cohort-inventory}
+cohorts_tbl = pd.DataFrame([
+    {"Cohort": "Venema Birdshot SILAC", "Accession": "PXD024109; Zenodo 3833697/3784/3778/3791", "System_and_Design": "Birdshot EBV-LCL (6 HLA-I alleles, A*29:02+); CRISPR ERAP2 KO vs WT; 2 bio reps x serial DK1G8 & W6/32 SILAC", "Quant_and_FDR": "PD 2.1 / Mascot Percolator SILAC L/H; 1% FDR"},
+    {"Cohort": "Guasp HLA-B*51:01", "Accession": "PXD012348", "System_and_Design": "721.221--HLA-B*51:01 transfectant: WT, ERAP1 KO, ERAP2 KO, Double KO clones #1 & #19 (3 reps each)", "Quant_and_FDR": "MaxQuant 1.5.8.3 LFQ (2,642 peps); 5% PSM FDR"},
+    {"Cohort": "Nikopaschou A-375", "Accession": "PXD066752", "System_and_Design": "ERAP1-KO A-375 melanoma + allotype 10 vs 2; 3 bio x 2 tech DIA runs, W6/32 IP", "Quant_and_FDR": "FragPipe v22 DIA-NN (2,325 peps); 1% FDR"},
+    {"Cohort": "Sanz-Bravo PF97387", "Accession": "PXD007679 (9-run)", "System_and_Design": "ERAP2- PF97387 LCL + GFP-ERAP2 vs mock & parental; 3 preps/arm, mAb 108-2C5", "Quant_and_FDR": "MaxQuant 1.5.0.25 LFQ (6,858 peps); 5% PSM FDR"},
+    {"Cohort": "Shapiro HAP1", "Accession": "PXD056426", "System_and_Design": "Near-haploid HAP1 ERAP1 KO vs WT (3 bio x 2 tech DIA) + B2M-KO negative control runs", "Quant_and_FDR": "FragPipe v22.0 DIA-NN (19,110 peps); Q <= 0.01"},
+    {"Cohort": "Aranha HAP1 (External)", "Accession": "PXD085470", "System_and_Design": "Independent HAP1 ERAP1 KO vs WT under basal (UNT) and IFN-gamma (IFNG) states (3 bio reps/arm, W6/32)", "Quant_and_FDR": "PEAKS Studio X+ spectral counts (11,302 peps); 1% FDR"},
+    {"Cohort": "Sanz-Bravo B*27:05", "Accession": "PXD008500", "System_and_Design": "4 homozygous B*27:05+ LCLs (6370 Hap2, LG2 Hap3, C1R05 Hap8, P50 Hap10 across 2 batches)", "Quant_and_FDR": "MaxQuant 1.5.0.25 LFQ (11,842 peps); 5% PSM FDR"},
+    {"Cohort": "Sanz-Bravo GM pair", "Accession": "PXD007679 (6-run)", "System_and_Design": "Natural ERAP2- GM19397 vs ERAP2+ GM19452 (matched ERAP1 Hap2/Hap2); 3 preps/line", "Quant_and_FDR": "MaxQuant 1.5.8.3 LFQ (5,272 peps); 5% PSM FDR"},
+    {"Cohort": "Mono-allelic Atlas", "Accession": "MHCflurry 2.2.0 (Sarkizova/Abelin)", "System_and_Design": "200,801 entries (130,606 distinct sequences) across 92 classical HLA-I alleles", "Quant_and_FDR": "Spectrum Mill <1% PSM FDR (reference only)"},
+])
+
+nav_tbl = pd.DataFrame([
+    {"Report": "01_data_loading_and_qc.html", "Stage": "Public Data Auto-Loader, Raw Ingestion & QC", "Scope": "Programmatic public downloader + 14 raw cohort schemas across 7 MS cohorts, erap_weights.tsv, 200,801-ligand atlas, Phe/Tyr SILAC coverage, 2-sample scale contrast, B2M-KO overlap & Q6P179 orientation"},
+    {"Report": "02_erap_kinetics_and_epistasis_model.html", "Stage": "Enzymology, T(h), Adjusted P1 Shifts & Class Permutations", "Scope": "X-SIINFEKL vs X-ACC weights, 92-allele T(h) SNR, Birdshot SILAC unadjusted & covariate/allele-adjusted per-residue shifts (Table S1), within-class & {R,K}-adjusted permutations (Table S11B)"},
+    {"Report": "03_multi_cohort_perturbations_and_alleles.html", "Stage": "20 Contrasts, A-375 Alleles, Deconvolution, Aranha & B*51 Submotifs", "Scope": "All 20 contrasts (Table S2/S3), per-allele A-375 incl. B*57:01 (Table S6), 12x C*03:04 recall swing (Table S4), T_ERAP2 length-sign sensitivities (Table S5), Aranha 2026 external validation (Table S9) & B*51:01 Pro2/Ala2 submotifs (Table S10)"},
+    {"Report": "04_cellular_exceptions_sensitivity_and_figures.html", "Stage": "2x2 Factorial Interaction, 69 Replicate Splits, Spanning & Figures", "Scope": "721.221-B*51:01 DKO encodings & 2x2 factorial interaction (Table S10), 69 pairwise within-genotype replicate splits (Table S11A), 7-pair & 8-pair (+B*57:01) spanning (Table S7), artifact audit & automated verification"},
+])
+```
+
+```{r show-cohorts-nav}
+show_tbl(py$cohorts_tbl, caption = "Table 0.1: Inventory of the seven public MS cohorts (20 contrasts) and 92-allele mono-allelic reference atlas.")
+```
+
+## Report Suite Navigation
+
+- [**Report 01 — Mass-Spectrometry Cohort Ingestion, Scale Contrast & Quality Audit**](01_data_loading_and_qc.html)
+- [**Report 02 — Enzymology Kinetics, Mono-Allelic $T(h)$ & Birdshot Permutation Framework**](02_erap_kinetics_and_epistasis_model.html)
+- [**Report 03 — Multi-Cohort Sign Concordance, Over-Trimming $G_p^\star$ & Genotype Deconvolution**](03_multi_cohort_perturbations_and_alleles.html)
+- [**Report 04 — Cellular Exceptions, MS Sensitivity Bounds, Spanning & Figure Reproduction**](04_cellular_exceptions_sensitivity_and_figures.html)
+
+```{r show-nav-tbl}
+nav_disp <- py$nav_tbl |> mutate(Report = sprintf("[%s](%s)", Report, Report))
+show_tbl(nav_disp, escape = FALSE, caption = "Table 0.2: Five-report modular study architecture.")
+```
+
+---
+
+# Manuscript Figure and Table Crosswalk
+
+```{python build-crosswalk}
+crosswalk_tbl = pd.DataFrame([
+    {"Manuscript_Item": "Graphical Abstract", "Report_File": "00_index.html / 04_cellular_exceptions_sensitivity_and_figures.html", "Result_Source": "h1_silac_ko.json, h1_b51_ko.json, assignment_validation.json"},
+    {"Manuscript_Item": "Figure 1A-D & Table 2 (Shuffle)", "Report_File": "02_erap_kinetics_and_epistasis_model.html", "Result_Source": "h1_silac_ko.json, sensitivity_checks.json, coauthor_revision_analyses.json"},
+    {"Manuscript_Item": "Figure 2A-B, Table S1 & Table S11B", "Report_File": "02_erap_kinetics_and_epistasis_model.html", "Result_Source": "h1_silac_ko.json per_residue, coauthor_revision_analyses.json (adjusted shifts & class perms)"},
+    {"Manuscript_Item": "Figure 3A-D & Tables S2, S3, S6", "Report_File": "03_multi_cohort_perturbations_and_alleles.html", "Result_Source": "All 20 contrasts + A-375 per-allele breakdown including HLA-B*57:01"},
+    {"Manuscript_Item": "Figure 4A-D, Table S9 & Table S10", "Report_File": "03 & 04 (Aranha external, B*51 submotifs & 2x2 factorial)", "Result_Source": "aranha2026_validation.json, b51_submotif_and_sensitivities.json, coauthor_revision_analyses.json"},
+    {"Manuscript_Item": "Figure 5A-C & Tables S4, S5", "Report_File": "03_multi_cohort_perturbations_and_alleles.html", "Result_Source": "assignment_validation.json, h2_allele_level.json, T_ERAP2 length-sign sensitivities"},
+    {"Manuscript_Item": "Figure S1 & Table S7 (7- & 8-pair spanning)", "Report_File": "04_cellular_exceptions_sensitivity_and_figures.html", "Result_Source": "h6_spanning.json, allele_features.tsv, coauthor_revision_analyses.json"},
+    {"Manuscript_Item": "Table 1, Table S8 & Table S11A (69 rep splits)", "Report_File": "01, 02, 03 & 04", "Result_Source": "Raw schemas, silac_tobit_and_dedup.json, coauthor_revision_analyses.json"},
+])
+```
+
+```{r show-crosswalk}
+show_tbl(py$crosswalk_tbl, caption = "Table 0.3: Crosswalk mapping all manuscript figures and supplemental tables to report files.")
+```
+
+---
+
+# Executive Quantitative Summary
+
+```{python build-exec-summary}
+silac = res_json("h1_silac_ko.json")
+b51   = res_json("h1_b51_ko.json")
+a375  = res_json("h5_a375.json")
+hap1  = res_json("h7_hap1.json")
+pf    = res_json("pf_transduction.json")
+av    = res_json("assignment_validation.json")
+h6    = res_json("h6_spanning.json")
+sens  = load_sens()
+
+exec_tbl = pd.DataFrame([
+    {"Analysis": "Birdshot DK1G8 Rep 1 & 2 (X-ACC)", "Observed": f"+{silac['arms']['A29_rep1']['unmasked']['erap2_continuous']['beta_D']:.3f} (p={silac['arms']['A29_rep1']['unmasked']['scalefree_shuffle']['erap2_continuous']['null']['beta']['p_right']:.3f}) / +{silac['arms']['A29_rep2']['unmasked']['erap2_continuous']['beta_D']:.3f} (p={silac['arms']['A29_rep2']['unmasked']['scalefree_shuffle']['erap2_continuous']['null']['beta']['p_right']:.3f})", "Takeaway": "Continuous coumarin ERAP2 rates track cellular P1 shifts on anti-A29"},
+    {"Analysis": "Birdshot W6/32 FE Rep 1 & 2", "Observed": f"+{silac['arms']['W632_rep1']['deconvolution']['fits']['assigned_validated_allele_fe']['beta_D_continuous']:.3f} (p={silac['arms']['W632_rep1']['deconvolution']['fits']['assigned_validated_allele_fe']['shuffle']['erap2_continuous']['null']['beta']['p_right']:.3f}) / +{silac['arms']['W632_rep2']['deconvolution']['fits']['assigned_validated_allele_fe']['beta_D_continuous']:.3f} (p={silac['arms']['W632_rep2']['deconvolution']['fits']['assigned_validated_allele_fe']['shuffle']['erap2_continuous']['null']['beta']['p_right']:.3f})", "Takeaway": "Signal persists in deconvolved pan-HLA captures after allele FE"},
+    {"Analysis": "Alanine & Sanz-Bravo {A,K,M,R,Q}", "Observed": f"R2 = {100*sens['silac_dk1g8']['A29_rep1']['sanzbravo_akmrq_binary']['r2']:.1f}% & {100*sens['silac_dk1g8']['A29_rep2']['sanzbravo_akmrq_binary']['r2']:.1f}% (exact p = {sens['silac_dk1g8']['A29_rep1']['sanzbravo_akmrq_binary']['exact_5residue_p_right']:.5f}, {sens['silac_dk1g8']['A29_rep2']['sanzbravo_akmrq_binary']['exact_5residue_p_right']:.5f})", "Takeaway": "Cellular Ala (#2 mean / #1 median) jumps despite 0.005 X-ACC floor"},
+    {"Analysis": "Single-enzyme isogenic concordance", "Observed": f"5 / 6 discovery + 2 / 2 external positive; pooled B*51:01 ERAP1 KO = {b51['contrasts']['ERAP1_KO']['unmasked']['beta_D']:+.3f} (Pro2 = +0.425, submotif-FE = +0.208)", "Takeaway": "A-375 (+0.858), Shapiro HAP1 (+0.470), Aranha HAP1 (+0.244/+0.264), PF97387 (+0.215/+0.389) agree"},
+    {"Analysis": "Within-genotype bio-replicate splits (69)", "Observed": "Median |beta_D| = 0.150 overall; 0.044-0.133 in DIA/spectral cohorts (5.3-6.7x below perturbation slopes)", "Takeaway": "Normalized DIA/spectral cohorts sit far below enzyme perturbation effects"},
+    {"Analysis": "Double-KO clonal drift (c1 vs c19)", "Observed": f"+{b51['clone_control']['all_ligands']['beta_D']:.3f} (SE {b51['clone_control']['all_ligands']['se_D']:.3f}, p2 = {b51['clone_control']['all_ligands']['scalefree_shuffle']['max']['null']['beta']['p_two_sided_abs']:.3f})", "Takeaway": "Single-clone drift rivals active enzyme perturbation magnitudes until stratified"},
+    {"Analysis": "Deconvolution genotype dependence", "Observed": f"C*03:04 recall: {100*av['KO_donor']['regimes']['equal']['alleles']['HLA-C*03:04']['recall_median']:.1f}% (6-allele) -> {100*av['HAP1']['regimes']['equal']['alleles']['HLA-C*03:04']['recall_median']:.1f}% (3-allele)", "Takeaway": "12-fold recall swing and mixture-skew precision drops require calibration"},
+    {"Analysis": "7-pair & 8-pair disease spanning", "Observed": f"54.1th vs 26.4th pct (7-pair p = {h6['exact_permutation_p_one_sided']:.3f}; 8-pair +B*57:01 p = 0.125; cont. pi_h p = 0.015)", "Takeaway": "Binary P1 spanning is descriptive while continuous P1 susceptibility correlates with |beta_D|"},
+])
+```
+
+```{r show-exec}
+show_tbl(py$exec_tbl, caption = "Table 0.4: Master summary of key verified numerical findings.")
+```
+
+```{r fig-index-overview, fig.width=10.0, fig.height=4.2}
+arm_df <- tibble::tribble(
+  ~Contrast, ~Beta, ~SE, ~Group,
+  "DK1G8 Rep 1", py$silac$arms$A29_rep1$unmasked$erap2_continuous$beta_D, py$silac$arms$A29_rep1$unmasked$erap2_continuous$se[2], "Isogenic natural",
+  "DK1G8 Rep 2", py$silac$arms$A29_rep2$unmasked$erap2_continuous$beta_D, py$silac$arms$A29_rep2$unmasked$erap2_continuous$se[2], "Isogenic natural",
+  "W6/32 FE Rep 1", py$silac$arms$W632_rep1$deconvolution$fits$assigned_validated_allele_fe$beta_D_continuous, py$silac$arms$W632_rep1$deconvolution$fits$assigned_validated_allele_fe$se_D_continuous, "Isogenic natural",
+  "PF97387 Mock/ERAP2", py$pf$contrasts$mock_over_erap2$h1_form_allele_fe$beta_D, py$pf$contrasts$mock_over_erap2$h1_form_allele_fe$se_D, "Isogenic natural",
+  "A-375 Allo 10/2", py$a375$fits$validated_alleles_unmasked_allele_fe$beta_D_star, py$a375$fits$validated_alleles_unmasked_allele_fe$se_D_star, "Isogenic natural",
+  "HAP1 ERAP1 KO", py$hap1$fits$pooled$beta_D, py$hap1$fits$pooled$se_D, "Isogenic natural",
+  "721.221-B*51 ERAP2 KO", py$b51$contrasts$ERAP2_KO$unmasked$beta_D, py$b51$contrasts$ERAP2_KO$unmasked$se_D, "Transfectant",
+  "721.221-B*51 ERAP1 KO", py$b51$contrasts$ERAP1_KO$unmasked$beta_D, py$b51$contrasts$ERAP1_KO$unmasked$se_D, "Transfectant",
+  "Double-KO c1 vs c19", py$b51$clone_control$all_ligands$beta_D, py$b51$clone_control$all_ligands$se_D, "Zero control"
+) |> mutate(Contrast = factor(Contrast, levels = rev(Contrast)))
+
+ggplot(arm_df, aes(x = Beta, y = Contrast, color = Group)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = GRAY) +
+  geom_errorbarh(aes(xmin = Beta - 1.96 * SE, xmax = Beta + 1.96 * SE), height = 0.25, linewidth = 0.85) +
+  geom_point(size = 2.8) +
+  scale_color_manual(values = c("Isogenic natural" = NAVY, "Transfectant" = RED, "Zero control" = ORANGE)) +
+  labs(x = expression(beta[D]*" (positive = enriched at lower enzyme activity)"), y = NULL, color = NULL, title = "Headline P1 trimming slopes across isogenic arms and clone control")
+```
+
+**What do we see?**
+
+The overview forest plot (Figure 0.1) summarizes the empirical separation across design classes: every natural-line isogenic perturbation (`DK1G8` Rep 1 & 2, `W6/32 FE` Rep 1, `PF97387` rescue, `A-375` allotypes `10/2`, and `HAP1` *ERAP1* KO) yields a strictly positive trimming slope (`+0.215` to `+1.202`), whereas the class I-null `721.221--HLA-B*51:01` transfectant separates *ERAP2* KO (`+0.195`) from *ERAP1* KO (`-0.327`), and the unedited-biology double-knockout clone control (`c1` vs. `c19`) sits at `+0.359`. Report 01 opens with the raw mass-spectrometry ingestion, scale contrast, and quality audit across all ten dataset tables.

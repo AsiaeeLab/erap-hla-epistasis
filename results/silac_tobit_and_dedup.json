@@ -1,0 +1,500 @@
+{
+ "arms": {
+  "A29_rep1": {
+   "dedup_audit": {
+    "n_unique_peptides_any_ratio": 2591,
+    "n_buggy_wt_pos": 2292,
+    "n_fixed_wt_pos": 2292,
+    "n_primary_wt_pos": 2292,
+    "n_diff_buggy_vs_fixed": 0,
+    "n_diff_primary_vs_fixed": 0
+   },
+   "n_primary_usable": 2087,
+   "n_both_channel_usable": 1970,
+   "n_floor_in_primary": 117,
+   "n_two_limit_usable": 2356,
+   "n_left_censored_2lim": 110,
+   "n_right_censored_2lim": 270,
+   "encodings": {
+    "erap2_continuous": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 2087,
+       "beta_D": 1.1646594553961536,
+       "se_D": 0.14926913831787525,
+       "delta_r2": 0.021280206641352994,
+       "partial_r2": 0.02173964588409331
+      },
+      "primary_left_tobit": {
+       "n": 2087,
+       "n_left": 117,
+       "beta_D": 1.195736642070724,
+       "se_D": 0.18089139645569563,
+       "sigma": 1.9835882691633493,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 1970,
+       "beta_D": 0.7827966959135583,
+       "se_D": 0.09191063430790168,
+       "delta_r2": 0.02995837874757523,
+       "partial_r2": 0.03262781142337824
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 2356,
+       "n_left": 110,
+       "n_right": 270,
+       "beta_D": 1.6382763341862394,
+       "se_D": 0.26626414230055556,
+       "sigma": 3.205690584373671,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 2356,
+       "beta_D": 1.4394719118891457,
+       "se_D": 0.22197019285072989
+      },
+      "left_censored_tobit_nolw": {
+       "n": 2087,
+       "n_left": 117,
+       "beta_D": 1.1632432299339885,
+       "se_D": 0.181381918127032
+      },
+      "both_channel_ols_nolw": {
+       "n": 1970,
+       "beta_D": 0.8326408625455999,
+       "se_D": 0.09735920117926164
+      }
+     }
+    },
+    "erap2_class": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 2087,
+       "beta_D": 0.7468780372071132,
+       "se_D": 0.12340749197717725,
+       "delta_r2": 0.01635323903462227,
+       "partial_r2": 0.01670630514366173
+      },
+      "primary_left_tobit": {
+       "n": 2087,
+       "n_left": 117,
+       "beta_D": 0.7644020023563918,
+       "se_D": 0.13274437272846576,
+       "sigma": 1.9886911402183378,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 1970,
+       "beta_D": 0.5479901266562387,
+       "se_D": 0.07247913977101876,
+       "delta_r2": 0.026963893822654628,
+       "partial_r2": 0.02936650378508135
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 2356,
+       "n_left": 110,
+       "n_right": 270,
+       "beta_D": 1.381548287689904,
+       "se_D": 0.19650191103226855,
+       "sigma": 3.1978636628003883,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 2356,
+       "beta_D": 1.2015364267045745,
+       "se_D": 0.17075310770227706
+      },
+      "left_censored_tobit_nolw": {
+       "n": 2087,
+       "n_left": 117,
+       "beta_D": 0.7514360865307979,
+       "se_D": 0.1331450130423421
+      },
+      "both_channel_ols_nolw": {
+       "n": 1970,
+       "beta_D": 0.572546728352278,
+       "se_D": 0.0756353367166193
+      }
+     }
+    }
+   }
+  },
+  "A29_rep2": {
+   "dedup_audit": {
+    "n_unique_peptides_any_ratio": 2192,
+    "n_buggy_wt_pos": 2052,
+    "n_fixed_wt_pos": 2052,
+    "n_primary_wt_pos": 2052,
+    "n_diff_buggy_vs_fixed": 0,
+    "n_diff_primary_vs_fixed": 0
+   },
+   "n_primary_usable": 1863,
+   "n_both_channel_usable": 1697,
+   "n_floor_in_primary": 166,
+   "n_two_limit_usable": 1987,
+   "n_left_censored_2lim": 162,
+   "n_right_censored_2lim": 125,
+   "encodings": {
+    "erap2_continuous": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 1863,
+       "beta_D": 1.2023567611901733,
+       "se_D": 0.2495801498622455,
+       "delta_r2": 0.011680252770148614,
+       "partial_r2": 0.012242824299099507
+      },
+      "primary_left_tobit": {
+       "n": 1863,
+       "n_left": 166,
+       "beta_D": 1.2693403148584796,
+       "se_D": 0.27408369935590204,
+       "sigma": 2.376017990781159,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 1697,
+       "beta_D": 0.6917764687395297,
+       "se_D": 0.11758921137900413,
+       "delta_r2": 0.015339368038111756,
+       "partial_r2": 0.016391319472453175
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 1987,
+       "n_left": 162,
+       "n_right": 125,
+       "beta_D": 1.3871297335478576,
+       "se_D": 0.3472016763645992,
+       "sigma": 3.1470080260533755,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 1987,
+       "beta_D": 1.2566650868655296,
+       "se_D": 0.3020854649134342
+      },
+      "left_censored_tobit_nolw": {
+       "n": 1863,
+       "n_left": 166,
+       "beta_D": 1.2187667204971486,
+       "se_D": 0.2798042848293224
+      },
+      "both_channel_ols_nolw": {
+       "n": 1697,
+       "beta_D": 0.7275076031930562,
+       "se_D": 0.122517327341562
+      }
+     }
+    },
+    "erap2_class": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 1863,
+       "beta_D": 0.5400609574904112,
+       "se_D": 0.17521622442452808,
+       "delta_r2": 0.005344810750572471,
+       "partial_r2": 0.005602239970219784
+      },
+      "primary_left_tobit": {
+       "n": 1863,
+       "n_left": 166,
+       "beta_D": 0.5696823131520881,
+       "se_D": 0.18280940691370717,
+       "sigma": 2.384004347758644,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 1697,
+       "beta_D": 0.3262586261847039,
+       "se_D": 0.08932866832396089,
+       "delta_r2": 0.007596530992479811,
+       "partial_r2": 0.008117489982035542
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 1987,
+       "n_left": 162,
+       "n_right": 125,
+       "beta_D": 0.7240472645819076,
+       "se_D": 0.23313332248633034,
+       "sigma": 3.152620083632514,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 1987,
+       "beta_D": 0.6566900988155003,
+       "se_D": 0.20767533743861083
+      },
+      "left_censored_tobit_nolw": {
+       "n": 1863,
+       "n_left": 166,
+       "beta_D": 0.541552706935544,
+       "se_D": 0.18655643803622562
+      },
+      "both_channel_ols_nolw": {
+       "n": 1697,
+       "beta_D": 0.3431830785269377,
+       "se_D": 0.09238209600092182
+      }
+     }
+    }
+   }
+  },
+  "W632_rep1": {
+   "dedup_audit": {
+    "n_unique_peptides_any_ratio": 10224,
+    "n_buggy_wt_pos": 8658,
+    "n_fixed_wt_pos": 8658,
+    "n_primary_wt_pos": 8658,
+    "n_diff_buggy_vs_fixed": 0,
+    "n_diff_primary_vs_fixed": 0
+   },
+   "n_primary_usable": 8011,
+   "n_both_channel_usable": 7392,
+   "n_floor_in_primary": 619,
+   "n_two_limit_usable": 9469,
+   "n_left_censored_2lim": 614,
+   "n_right_censored_2lim": 1460,
+   "encodings": {
+    "erap2_continuous": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 8011,
+       "beta_D": 1.3178892749808446,
+       "se_D": 0.07036209223455421,
+       "delta_r2": 0.035602802457395444,
+       "partial_r2": 0.03566406020735785
+      },
+      "primary_left_tobit": {
+       "n": 8011,
+       "n_left": 619,
+       "beta_D": 1.3688016950250128,
+       "se_D": 0.08276166104017178,
+       "sigma": 2.3063564180054423,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 7392,
+       "beta_D": 0.9100310500008207,
+       "se_D": 0.04524123857553489,
+       "delta_r2": 0.05008965823312661,
+       "partial_r2": 0.05444711084700901
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 9469,
+       "n_left": 614,
+       "n_right": 1460,
+       "beta_D": 2.540703654028818,
+       "se_D": 0.12646988950748833,
+       "sigma": 3.972804460636488,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 9469,
+       "beta_D": 2.0643785579746474,
+       "se_D": 0.0970352361684299
+      },
+      "left_censored_tobit_nolw": {
+       "n": 8011,
+       "n_left": 619,
+       "beta_D": 1.3385507779088204,
+       "se_D": 0.08259428346303908
+      },
+      "both_channel_ols_nolw": {
+       "n": 7392,
+       "beta_D": 1.0014034826585594,
+       "se_D": 0.04697513320402415
+      }
+     }
+    },
+    "erap2_class": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 8011,
+       "beta_D": 1.2028281230366558,
+       "se_D": 0.056289180923695226,
+       "delta_r2": 0.050674043486456655,
+       "partial_r2": 0.05076123263088404
+      },
+      "primary_left_tobit": {
+       "n": 8011,
+       "n_left": 619,
+       "beta_D": 1.2477132118444125,
+       "se_D": 0.06285530717517306,
+       "sigma": 2.288249754124257,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 7392,
+       "beta_D": 0.8645240090090079,
+       "se_D": 0.03483479586768654,
+       "delta_r2": 0.07628895771643884,
+       "partial_r2": 0.08292556754644986
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 9469,
+       "n_left": 614,
+       "n_right": 1460,
+       "beta_D": 2.3851317920467614,
+       "se_D": 0.09627117134146419,
+       "sigma": 3.9244732832743803,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 9469,
+       "beta_D": 1.9569507673699635,
+       "se_D": 0.07540912998134884
+      },
+      "left_censored_tobit_nolw": {
+       "n": 8011,
+       "n_left": 619,
+       "beta_D": 1.2086965158591274,
+       "se_D": 0.06257135678293678
+      },
+      "both_channel_ols_nolw": {
+       "n": 7392,
+       "beta_D": 0.9563385209428108,
+       "se_D": 0.03594363369279675
+      }
+     }
+    }
+   }
+  },
+  "W632_rep2": {
+   "dedup_audit": {
+    "n_unique_peptides_any_ratio": 9994,
+    "n_buggy_wt_pos": 8878,
+    "n_fixed_wt_pos": 8878,
+    "n_primary_wt_pos": 8878,
+    "n_diff_buggy_vs_fixed": 0,
+    "n_diff_primary_vs_fixed": 0
+   },
+   "n_primary_usable": 8195,
+   "n_both_channel_usable": 7234,
+   "n_floor_in_primary": 961,
+   "n_two_limit_usable": 9240,
+   "n_left_censored_2lim": 947,
+   "n_right_censored_2lim": 1048,
+   "encodings": {
+    "erap2_continuous": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 8195,
+       "beta_D": 1.3144961003248763,
+       "se_D": 0.083449546709017,
+       "delta_r2": 0.02736930468923393,
+       "partial_r2": 0.02807293526307689
+      },
+      "primary_left_tobit": {
+       "n": 8195,
+       "n_left": 961,
+       "beta_D": 1.406150872347109,
+       "se_D": 0.09638105208663508,
+       "sigma": 2.7151110548041366,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 7234,
+       "beta_D": 0.8371653723444175,
+       "se_D": 0.04770959062401625,
+       "delta_r2": 0.04144682856050175,
+       "partial_r2": 0.04535028112556173
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 9240,
+       "n_left": 947,
+       "n_right": 1048,
+       "beta_D": 2.344476663572019,
+       "se_D": 0.1307021025368133,
+       "sigma": 4.037601732164059,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 9240,
+       "beta_D": 1.9340086952903215,
+       "se_D": 0.10486987672293978
+      },
+      "left_censored_tobit_nolw": {
+       "n": 8195,
+       "n_left": 961,
+       "beta_D": 1.301917212936828,
+       "se_D": 0.09726522976664398
+      },
+      "both_channel_ols_nolw": {
+       "n": 7234,
+       "beta_D": 0.933871921478772,
+       "se_D": 0.049501397206384905
+      }
+     }
+    },
+    "erap2_class": {
+     "with_log_wt": {
+      "primary_ols": {
+       "n": 8195,
+       "beta_D": 1.2487167039440508,
+       "se_D": 0.064572940316628,
+       "delta_r2": 0.04215541831604208,
+       "partial_r2": 0.04323918136801229
+      },
+      "primary_left_tobit": {
+       "n": 8195,
+       "n_left": 961,
+       "beta_D": 1.334518848062111,
+       "se_D": 0.07325325095522818,
+       "sigma": 2.693794060761938,
+       "converged": true
+      },
+      "both_channel_ols": {
+       "n": 7234,
+       "beta_D": 0.8176994858811876,
+       "se_D": 0.03643821194520672,
+       "delta_r2": 0.06684069993544994,
+       "partial_r2": 0.07313574133367359
+      }
+     },
+     "without_log_wt": {
+      "two_limit_tobit": {
+       "n": 9240,
+       "n_left": 947,
+       "n_right": 1048,
+       "beta_D": 2.1544752073382867,
+       "se_D": 0.10007983830414015,
+       "sigma": 4.002457207782654,
+       "converged": true
+      },
+      "two_limit_ols_naive": {
+       "n": 9240,
+       "beta_D": 1.7967677163779547,
+       "se_D": 0.07976741143686823
+      },
+      "left_censored_tobit_nolw": {
+       "n": 8195,
+       "n_left": 961,
+       "beta_D": 1.219977996927655,
+       "se_D": 0.07386331684209853
+      },
+      "both_channel_ols_nolw": {
+       "n": 7234,
+       "beta_D": 0.9138327427253136,
+       "se_D": 0.03777077758753618
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,1281 @@
+{
+ "evans2011": {
+  "doi": "10.1038/ng.873",
+  "pmid_in_entry": "21743469",
+  "pmid_from_doi": "21743469",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 96,
+  "sources": {
+   "n_pubmed": 96,
+   "n_crossref": 96,
+   "mismatches": [
+    {
+     "position": 2,
+     "field": "family",
+     "pubmed": "Spencer",
+     "crossref": "Evans"
+    },
+    {
+     "position": 5,
+     "field": "family",
+     "pubmed": "Harvey",
+     "crossref": "Spencer"
+    },
+    {
+     "position": 6,
+     "field": "family",
+     "pubmed": "Kochan",
+     "crossref": "Pointon"
+    },
+    {
+     "position": 7,
+     "field": "family",
+     "pubmed": "Oppermann",
+     "crossref": "Su"
+    },
+    {
+     "position": 8,
+     "field": "family",
+     "pubmed": "Dilthey",
+     "crossref": "Harvey"
+    },
+    {
+     "position": 9,
+     "field": "family",
+     "pubmed": "Pirinen",
+     "crossref": "Kochan"
+    },
+    {
+     "position": 10,
+     "field": "family",
+     "pubmed": "Stone",
+     "crossref": "Oppermann"
+    },
+    {
+     "position": 11,
+     "field": "family",
+     "pubmed": "Appleton",
+     "crossref": "Dilthey"
+    },
+    {
+     "position": 12,
+     "field": "family",
+     "pubmed": "Moutsianas",
+     "crossref": "Pirinen"
+    },
+    {
+     "position": 13,
+     "field": "family",
+     "pubmed": "Leslie",
+     "crossref": "Stone"
+    },
+    {
+     "position": 14,
+     "field": "family",
+     "pubmed": "Wordsworth",
+     "crossref": "Appleton"
+    },
+    {
+     "position": 15,
+     "field": "family",
+     "pubmed": "Kenna",
+     "crossref": "Moutsianas"
+    },
+    {
+     "position": 16,
+     "field": "family",
+     "pubmed": "Karaderi",
+     "crossref": "Leslie"
+    },
+    {
+     "position": 17,
+     "field": "family",
+     "pubmed": "Thomas",
+     "crossref": "Wordsworth"
+    },
+    {
+     "position": 18,
+     "field": "family",
+     "pubmed": "Ward",
+     "crossref": "Kenna"
+    },
+    {
+     "position": 19,
+     "field": "family",
+     "pubmed": "Weisman",
+     "crossref": "Karaderi"
+    },
+    {
+     "position": 20,
+     "field": "family",
+     "pubmed": "Farrar",
+     "crossref": "Thomas"
+    },
+    {
+     "position": 21,
+     "field": "family",
+     "pubmed": "Bradbury",
+     "crossref": "Ward"
+    },
+    {
+     "position": 22,
+     "field": "family",
+     "pubmed": "Danoy",
+     "crossref": "Weisman"
+    },
+    {
+     "position": 23,
+     "field": "family",
+     "pubmed": "Inman",
+     "crossref": "Farrar"
+    },
+    {
+     "position": 24,
+     "field": "family",
+     "pubmed": "Maksymowych",
+     "crossref": "Bradbury"
+    },
+    {
+     "position": 25,
+     "field": "family",
+     "pubmed": "Gladman",
+     "crossref": "Danoy"
+    },
+    {
+     "position": 26,
+     "field": "family",
+     "pubmed": "Rahman",
+     "crossref": "Inman"
+    },
+    {
+     "position": 28,
+     "field": "family",
+     "pubmed": "Morgan",
+     "crossref": "Gladman"
+    },
+    {
+     "position": 29,
+     "field": "family",
+     "pubmed": "Marzo-Ortega",
+     "crossref": "Rahman"
+    },
+    {
+     "position": 30,
+     "field": "family",
+     "pubmed": "Bowness",
+     "crossref": "Morgan"
+    },
+    {
+     "position": 31,
+     "field": "family",
+     "pubmed": "Gaffney",
+     "crossref": "Marzo-Ortega"
+    },
+    {
+     "position": 32,
+     "field": "family",
+     "pubmed": "Gaston",
+     "crossref": "Bowness"
+    },
+    {
+     "position": 33,
+     "field": "family",
+     "pubmed": "Smith",
+     "crossref": "Gaffney"
+    },
+    {
+     "position": 34,
+     "field": "family",
+     "pubmed": "Bruges-Armas",
+     "crossref": "Gaston"
+    },
+    {
+     "position": 35,
+     "field": "family",
+     "pubmed": "Couto",
+     "crossref": "Smith"
+    },
+    {
+     "position": 36,
+     "field": "family",
+     "pubmed": "Sorrentino",
+     "crossref": "Bruges-Armas"
+    },
+    {
+     "position": 37,
+     "field": "family",
+     "pubmed": "Paladini",
+     "crossref": "Couto"
+    },
+    {
+     "position": 38,
+     "field": "family",
+     "pubmed": "Ferreira",
+     "crossref": "Sorrentino"
+    },
+    {
+     "position": 39,
+     "field": "family",
+     "pubmed": "Xu",
+     "crossref": "Paladini"
+    },
+    {
+     "position": 40,
+     "field": "family",
+     "pubmed": "Liu",
+     "crossref": "Ferreira"
+    },
+    {
+     "position": 41,
+     "field": "family",
+     "pubmed": "Jiang",
+     "crossref": "Xu"
+    },
+    {
+     "position": 42,
+     "field": "family",
+     "pubmed": "Lopez-Larrea",
+     "crossref": "Liu"
+    },
+    {
+     "position": 43,
+     "field": "family",
+     "pubmed": "D\u00edaz-Pe\u00f1a",
+     "crossref": "Jiang"
+    },
+    {
+     "position": 44,
+     "field": "family",
+     "pubmed": "L\u00f3pez-V\u00e1zquez",
+     "crossref": "Lopez-Larrea"
+    },
+    {
+     "position": 45,
+     "field": "family",
+     "pubmed": "Zayats",
+     "crossref": "D\u00edaz-Pe\u00f1a"
+    },
+    {
+     "position": 46,
+     "field": "family",
+     "pubmed": "Band",
+     "crossref": "L\u00f3pez-V\u00e1zquez"
+    },
+    {
+     "position": 47,
+     "field": "family",
+     "pubmed": "Bellenguez",
+     "crossref": "Zayats"
+    },
+    {
+     "position": 48,
+     "field": "family",
+     "pubmed": "Blackburn",
+     "crossref": "Band"
+    },
+    {
+     "position": 49,
+     "field": "family",
+     "pubmed": "Blackwell",
+     "crossref": "Bellenguez"
+    },
+    {
+     "position": 50,
+     "field": "family",
+     "pubmed": "Bramon",
+     "crossref": "Blackburn"
+    },
+    {
+     "position": 51,
+     "field": "family",
+     "pubmed": "Bumpstead",
+     "crossref": "Blackwell"
+    },
+    {
+     "position": 52,
+     "field": "family",
+     "pubmed": "Casas",
+     "crossref": "Bramon"
+    },
+    {
+     "position": 53,
+     "field": "family",
+     "pubmed": "Corvin",
+     "crossref": "Bumpstead"
+    },
+    {
+     "position": 54,
+     "field": "family",
+     "pubmed": "Craddock",
+     "crossref": "Casas"
+    },
+    {
+     "position": 55,
+     "field": "family",
+     "pubmed": "Deloukas",
+     "crossref": "Corvin"
+    },
+    {
+     "position": 56,
+     "field": "family",
+     "pubmed": "Dronov",
+     "crossref": "Craddock"
+    },
+    {
+     "position": 57,
+     "field": "family",
+     "pubmed": "Duncanson",
+     "crossref": "Deloukas"
+    },
+    {
+     "position": 58,
+     "field": "family",
+     "pubmed": "Edkins",
+     "crossref": "Dronov"
+    },
+    {
+     "position": 59,
+     "field": "family",
+     "pubmed": "Freeman",
+     "crossref": "Duncanson"
+    },
+    {
+     "position": 60,
+     "field": "family",
+     "pubmed": "Gillman",
+     "crossref": "Edkins"
+    },
+    {
+     "position": 61,
+     "field": "family",
+     "pubmed": "Gray",
+     "crossref": "Freeman"
+    },
+    {
+     "position": 62,
+     "field": "family",
+     "pubmed": "Gwilliam",
+     "crossref": "Gillman"
+    },
+    {
+     "position": 63,
+     "field": "family",
+     "pubmed": "Hammond",
+     "crossref": "Gray"
+    },
+    {
+     "position": 64,
+     "field": "family",
+     "pubmed": "Hunt",
+     "crossref": "Gwilliam"
+    },
+    {
+     "position": 65,
+     "field": "family",
+     "pubmed": "Jankowski",
+     "crossref": "Hammond"
+    },
+    {
+     "position": 66,
+     "field": "family",
+     "pubmed": "Jayakumar",
+     "crossref": "Hunt"
+    },
+    {
+     "position": 67,
+     "field": "family",
+     "pubmed": "Langford",
+     "crossref": "Jankowski"
+    },
+    {
+     "position": 68,
+     "field": "family",
+     "pubmed": "Liddle",
+     "crossref": "Jayakumar"
+    },
+    {
+     "position": 69,
+     "field": "family",
+     "pubmed": "Markus",
+     "crossref": "Langford"
+    },
+    {
+     "position": 70,
+     "field": "family",
+     "pubmed": "Mathew",
+     "crossref": "Liddle"
+    },
+    {
+     "position": 71,
+     "field": "family",
+     "pubmed": "McCann",
+     "crossref": "Markus"
+    },
+    {
+     "position": 72,
+     "field": "family",
+     "pubmed": "McCarthy",
+     "crossref": "Mathew"
+    },
+    {
+     "position": 73,
+     "field": "family",
+     "pubmed": "Palmer",
+     "crossref": "McCann"
+    },
+    {
+     "position": 74,
+     "field": "family",
+     "pubmed": "Peltonen",
+     "crossref": "McCarthy"
+    },
+    {
+     "position": 75,
+     "field": "family",
+     "pubmed": "Plomin",
+     "crossref": "Palmer"
+    },
+    {
+     "position": 76,
+     "field": "family",
+     "pubmed": "Potter",
+     "crossref": "Peltonen"
+    },
+    {
+     "position": 77,
+     "field": "family",
+     "pubmed": "Rautanen",
+     "crossref": "Plomin"
+    },
+    {
+     "position": 78,
+     "field": "family",
+     "pubmed": "Ravindrarajah",
+     "crossref": "Potter"
+    },
+    {
+     "position": 79,
+     "field": "family",
+     "pubmed": "Ricketts",
+     "crossref": "Rautanen"
+    },
+    {
+     "position": 80,
+     "field": "family",
+     "pubmed": "Samani",
+     "crossref": "Ravindrarajah"
+    },
+    {
+     "position": 81,
+     "field": "family",
+     "pubmed": "Sawcer",
+     "crossref": "Ricketts"
+    },
+    {
+     "position": 82,
+     "field": "family",
+     "pubmed": "Strange",
+     "crossref": "Samani"
+    },
+    {
+     "position": 83,
+     "field": "family",
+     "pubmed": "Trembath",
+     "crossref": "Sawcer"
+    },
+    {
+     "position": 84,
+     "field": "family",
+     "pubmed": "Viswanathan",
+     "crossref": "Strange"
+    },
+    {
+     "position": 85,
+     "field": "family",
+     "pubmed": "Waller",
+     "crossref": "Trembath"
+    },
+    {
+     "position": 86,
+     "field": "family",
+     "pubmed": "Weston",
+     "crossref": "Viswanathan"
+    },
+    {
+     "position": 87,
+     "field": "family",
+     "pubmed": "Whittaker",
+     "crossref": "Waller"
+    },
+    {
+     "position": 88,
+     "field": "family",
+     "pubmed": "Widaa",
+     "crossref": "Weston"
+    },
+    {
+     "position": 89,
+     "field": "family",
+     "pubmed": "Wood",
+     "crossref": "Whittaker"
+    },
+    {
+     "position": 90,
+     "field": "family",
+     "pubmed": "McVean",
+     "crossref": "Widaa"
+    },
+    {
+     "position": 91,
+     "field": "family",
+     "pubmed": "Reveille",
+     "crossref": "Wood"
+    },
+    {
+     "position": 92,
+     "field": "family",
+     "pubmed": "Wordsworth",
+     "crossref": "McVean"
+    },
+    {
+     "position": 93,
+     "field": "family",
+     "pubmed": "Brown",
+     "crossref": "Reveille"
+    },
+    {
+     "position": 94,
+     "field": "family",
+     "pubmed": "Donnelly",
+     "crossref": "Wordsworth"
+    }
+   ],
+   "agree": false,
+   "reason": "given or family names differ"
+  },
+  "pubmed": {
+   "title": "Interaction between ERAP1 and HLA-B27 in ankylosing spondylitis implicates peptide handling in the mechanism for HLA-B27 in disease susceptibility.",
+   "journal": "Nat Genet",
+   "year": "2011",
+   "volume": "43",
+   "pages": "761-7",
+   "doi": "10.1038/ng.873",
+   "n_authors": 96
+  },
+  "crossref": {
+   "title": "Interaction between ERAP1 and HLA-B27 in ankylosing spondylitis implicates peptide handling in the mechanism for HLA-B27 in disease susceptibility",
+   "journal": "Nature Genetics",
+   "year": "2011",
+   "volume": "43",
+   "pages": "761-767",
+   "doi": "10.1038/ng.873",
+   "n_authors": 96
+  },
+  "bib_vs_primary": [],
+  "adjudication": "Both records give 96 authors and the same 93 individuals in the same relative order. They place the three consortium authorships differently: PubMed lists SPARCC inline and TASC and WTCCC2 last, Crossref lists TASC first. A byline-ordering difference between indexers, not a disagreement about authorship. The bibliography follows PubMed.",
+  "verdict": "VERIFIED"
+ },
+ "kirino2013": {
+  "doi": "10.1038/ng.2520",
+  "pmid_in_entry": "23291587",
+  "pmid_from_doi": "23291587",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 24,
+  "sources": {
+   "n_pubmed": 24,
+   "n_crossref": 24,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Genome-wide association analysis identifies new susceptibility loci for Beh\u00e7et's disease and epistasis between HLA-B*51 and ERAP1.",
+   "journal": "Nat Genet",
+   "year": "2013",
+   "volume": "45",
+   "pages": "202-7",
+   "doi": "10.1038/ng.2520",
+   "n_authors": 24
+  },
+  "crossref": {
+   "title": "Genome-wide association analysis identifies new susceptibility loci for Beh\u00e7et's disease and epistasis between HLA-B*51 and ERAP1",
+   "journal": "Nature Genetics",
+   "year": "2013",
+   "volume": "45",
+   "pages": "202-207",
+   "doi": "10.1038/ng.2520",
+   "n_authors": 24
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "strange2010": {
+  "doi": "10.1038/ng.694",
+  "pmid_in_entry": "20953190",
+  "pmid_from_doi": "20953190",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 85,
+  "sources": {
+   "n_pubmed": 85,
+   "n_crossref": 1,
+   "mismatches": [],
+   "agree": false,
+   "reason": "author counts differ: PubMed 85, Crossref 1"
+  },
+  "pubmed": {
+   "title": "A genome-wide association study identifies new psoriasis susceptibility loci and an interaction between HLA-C and ERAP1.",
+   "journal": "Nat Genet",
+   "year": "2010",
+   "volume": "42",
+   "pages": "985-90",
+   "doi": "10.1038/ng.694",
+   "n_authors": 85
+  },
+  "crossref": {
+   "title": "A genome-wide association study identifies new psoriasis susceptibility loci and an interaction between HLA-C and ERAP1",
+   "journal": "Nature Genetics",
+   "year": "2010",
+   "volume": "42",
+   "pages": "985-990",
+   "doi": "10.1038/ng.694",
+   "n_authors": 1
+  },
+  "bib_vs_primary": [],
+  "adjudication": "Crossref records this paper under the consortium alone, one author. PubMed gives the consortium plus 84 individuals. A collapsed Crossref byline, not a missing-author problem; the bibliography follows PubMed's 85.",
+  "verdict": "VERIFIED"
+ },
+ "kuiper2014": {
+  "doi": "10.1093/hmg/ddu307",
+  "pmid_in_entry": "24957906",
+  "pmid_from_doi": "24957906",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 25,
+  "sources": {
+   "n_pubmed": 25,
+   "n_crossref": 25,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "A genome-wide association study identifies a functional ERAP2 haplotype associated with birdshot chorioretinopathy.",
+   "journal": "Hum Mol Genet",
+   "year": "2014",
+   "volume": "23",
+   "pages": "6081-7",
+   "doi": "10.1093/hmg/ddu307",
+   "n_authors": 25
+  },
+  "crossref": {
+   "title": "A genome-wide association study identifies a functional ERAP2 haplotype associated with birdshot chorioretinopathy",
+   "journal": "Human Molecular Genetics",
+   "year": "2014",
+   "volume": "23",
+   "pages": "6081-6087",
+   "doi": "10.1093/hmg/ddu307",
+   "n_authors": 25
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "kuiper2023": {
+  "doi": "10.1136/ard-2022-222852",
+  "pmid_in_entry": "36987655",
+  "pmid_from_doi": "36987655",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 41,
+  "sources": {
+   "n_pubmed": 41,
+   "n_crossref": 40,
+   "mismatches": [],
+   "agree": false,
+   "reason": "author counts differ: PubMed 41, Crossref 40"
+  },
+  "pubmed": {
+   "title": "EULAR study group on 'MHC-I-opathy': identifying disease-overarching mechanisms across disciplines and borders.",
+   "journal": "Ann Rheum Dis",
+   "year": "2023",
+   "volume": "82",
+   "pages": "887-896",
+   "doi": "10.1136/ard-2022-222852",
+   "n_authors": 41
+  },
+  "crossref": {
+   "title": "EULAR study group on \u2018MHC-I-opathy': identifying disease-overarching mechanisms across disciplines and borders",
+   "journal": "Annals of the Rheumatic Diseases",
+   "year": "2023",
+   "volume": "82",
+   "pages": "887-896",
+   "doi": "10.1136/ard-2022-222852",
+   "n_authors": 40
+  },
+  "bib_vs_primary": [],
+  "adjudication": "PubMed gives 41 = 40 individuals plus the collective 'EULAR studygroup MHC-I-opathies'; Crossref gives the same 40 individuals and omits the collective. The bibliography follows PubMed and keeps the group authorship.",
+  "verdict": "VERIFIED"
+ },
+ "odonnell2020": {
+  "doi": "10.1016/j.cels.2020.06.010",
+  "pmid_in_entry": "32711842",
+  "pmid_from_doi": "32711842",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 3,
+  "sources": {
+   "n_pubmed": 3,
+   "n_crossref": 3,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "MHCflurry 2.0: Improved Pan-Allele Prediction of MHC Class I-Presented Peptides by Incorporating Antigen Processing.",
+   "journal": "Cell Syst",
+   "year": "2020",
+   "volume": "11",
+   "pages": "42-48.e7",
+   "doi": "10.1016/j.cels.2020.06.010",
+   "n_authors": 3
+  },
+  "crossref": {
+   "title": "MHCflurry 2.0: Improved Pan-Allele Prediction of MHC Class I-Presented Peptides by Incorporating Antigen Processing",
+   "journal": "Cell Systems",
+   "year": "2020",
+   "volume": "11",
+   "pages": "42-48.e7",
+   "doi": "10.1016/j.cels.2020.06.010",
+   "n_authors": 3
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "stranzl2010": {
+  "doi": "10.1007/s00251-010-0441-4",
+  "pmid_in_entry": "20379710",
+  "pmid_from_doi": "20379710",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 4,
+  "sources": {
+   "n_pubmed": 4,
+   "n_crossref": 4,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "NetCTLpan: pan-specific MHC class I pathway epitope predictions.",
+   "journal": "Immunogenetics",
+   "year": "2010",
+   "volume": "62",
+   "pages": "357-68",
+   "doi": "10.1007/s00251-010-0441-4",
+   "n_authors": 4
+  },
+  "crossref": {
+   "title": "NetCTLpan: pan-specific MHC class I pathway epitope predictions",
+   "journal": "Immunogenetics",
+   "year": "2010",
+   "volume": "62",
+   "pages": "357-368",
+   "doi": "10.1007/s00251-010-0441-4",
+   "n_authors": 4
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "chang2005": {
+  "doi": "10.1073/pnas.0500721102",
+  "pmid_in_entry": "16286653",
+  "pmid_from_doi": "16286653",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 4,
+  "sources": {
+   "n_pubmed": 4,
+   "n_crossref": 4,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "The ER aminopeptidase, ERAP1, trims precursors to lengths of MHC class I peptides by a \"molecular ruler\" mechanism.",
+   "journal": "Proc Natl Acad Sci U S A",
+   "year": "2005",
+   "volume": "102",
+   "pages": "17107-12",
+   "doi": "10.1073/pnas.0500721102",
+   "n_authors": 4
+  },
+  "crossref": {
+   "title": "The ER aminopeptidase, ERAP1, trims precursors to lengths of MHC class I peptides by a \u201cmolecular ruler\u201d mechanism",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "year": "2005",
+   "volume": "102",
+   "pages": "17107-17112",
+   "doi": "10.1073/pnas.0500721102",
+   "n_authors": 4
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "hearn2009": {
+  "doi": "10.4049/jimmunol.0803663",
+  "pmid_in_entry": "19828632",
+  "pmid_from_doi": "19828632",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 3,
+  "sources": {
+   "n_pubmed": 3,
+   "n_crossref": 3,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "The specificity of trimming of MHC class I-presented peptides in the endoplasmic reticulum.",
+   "journal": "J Immunol",
+   "year": "2009",
+   "volume": "183",
+   "pages": "5526-36",
+   "doi": "10.4049/jimmunol.0803663",
+   "n_authors": 3
+  },
+  "crossref": {
+   "title": "The Specificity of Trimming of MHC Class I-Presented Peptides in the Endoplasmic Reticulum",
+   "journal": "The Journal of Immunology",
+   "year": "2009",
+   "volume": "183",
+   "pages": "5526-5536",
+   "doi": "10.4049/jimmunol.0803663",
+   "n_authors": 3
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "zervoudi2011": {
+  "doi": "10.1042/bj20102049",
+  "pmid_in_entry": "21314638",
+  "pmid_from_doi": "21314638",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 12,
+  "sources": {
+   "n_pubmed": 12,
+   "n_crossref": 12,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Probing the S1 specificity pocket of the aminopeptidases that generate antigenic peptides.",
+   "journal": "Biochem J",
+   "year": "2011",
+   "volume": "435",
+   "pages": "411-20",
+   "doi": "10.1042/BJ20102049",
+   "n_authors": 12
+  },
+  "crossref": {
+   "title": "Probing the S1 specificity pocket of the aminopeptidases that generate antigenic peptides",
+   "journal": "Biochemical Journal",
+   "year": "2011",
+   "volume": "435",
+   "pages": "411-420",
+   "doi": "10.1042/bj20102049",
+   "n_authors": 12
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "evnouchidou2008": {
+  "doi": "10.1371/journal.pone.0003658",
+  "pmid_in_entry": "18987748",
+  "pmid_from_doi": "18987748",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 8,
+  "sources": {
+   "n_pubmed": 8,
+   "n_crossref": 8,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "The internal sequence of the peptide-substrate determines its N-terminus trimming by ERAP1.",
+   "journal": "PLoS One",
+   "year": "2008",
+   "volume": "3",
+   "pages": "e3658",
+   "doi": "10.1371/journal.pone.0003658",
+   "n_authors": 8
+  },
+  "crossref": {
+   "title": "The Internal Sequence of the Peptide-Substrate Determines Its N-Terminus Trimming by ERAP1",
+   "journal": "PLoS ONE",
+   "year": "2008",
+   "volume": "3",
+   "pages": "e3658",
+   "doi": "10.1371/journal.pone.0003658",
+   "n_authors": 8
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "sarkizova2020": {
+  "doi": "10.1038/s41587-019-0322-9",
+  "pmid_in_entry": "31844290",
+  "pmid_from_doi": "31844290",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 25,
+  "sources": {
+   "n_pubmed": 25,
+   "n_crossref": 25,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "A large peptidome dataset improves HLA class I epitope prediction across most of the human population.",
+   "journal": "Nat Biotechnol",
+   "year": "2020",
+   "volume": "38",
+   "pages": "199-209",
+   "doi": "10.1038/s41587-019-0322-9",
+   "n_authors": 25
+  },
+  "crossref": {
+   "title": "A large peptidome dataset improves HLA class I epitope prediction across most of the human population",
+   "journal": "Nature Biotechnology",
+   "year": "2019",
+   "volume": "38",
+   "pages": "199-209",
+   "doi": "10.1038/s41587-019-0322-9",
+   "n_authors": 25
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "temponeras2023": {
+  "doi": "10.1002/eji.202350449",
+  "pmid_in_entry": "37134263",
+  "pmid_from_doi": "37134263",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 7,
+  "sources": {
+   "n_pubmed": 7,
+   "n_crossref": 7,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Distinct modulation of cellular immunopeptidome by the allosteric regulatory site of ER aminopeptidase 1.",
+   "journal": "Eur J Immunol",
+   "year": "2023",
+   "volume": "53",
+   "pages": "e2350449",
+   "doi": "10.1002/eji.202350449",
+   "n_authors": 7
+  },
+  "crossref": {
+   "title": "Distinct modulation of cellular immunopeptidome by the allosteric regulatory site of ER aminopeptidase 1",
+   "journal": "European Journal of Immunology",
+   "year": "2023",
+   "volume": "53",
+   "pages": null,
+   "doi": "10.1002/eji.202350449",
+   "n_authors": 7
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "abelin2019": {
+  "doi": "10.1016/j.immuni.2019.08.012",
+  "pmid_in_entry": "31495665",
+  "pmid_from_doi": "31495665",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 26,
+  "sources": {
+   "n_pubmed": 26,
+   "n_crossref": 26,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Defining HLA-II Ligand Processing and Binding Rules with Mass Spectrometry Enhances Cancer Epitope Prediction.",
+   "journal": "Immunity",
+   "year": "2019",
+   "volume": "51",
+   "pages": "766-779.e17",
+   "doi": "10.1016/j.immuni.2019.08.012",
+   "n_authors": 26
+  },
+  "crossref": {
+   "title": "Defining HLA-II Ligand Processing and Binding Rules with Mass Spectrometry Enhances Cancer Epitope Prediction",
+   "journal": "Immunity",
+   "year": "2019",
+   "volume": "51",
+   "pages": "766-779.e17",
+   "doi": "10.1016/j.immuni.2019.08.012",
+   "n_authors": 26
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "sanzbravo2018a": {
+  "doi": "10.1074/mcp.RA117.000565",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "29632046",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 6,
+  "sources": {
+   "n_pubmed": 6,
+   "n_crossref": 6,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Ranking the Contribution of Ankylosing Spondylitis-associated Endoplasmic Reticulum Aminopeptidase 1 (ERAP1) Polymorphisms to Shaping the HLA-B*27 Peptidome.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1308-1323",
+   "doi": "10.1074/mcp.RA117.000565",
+   "n_authors": 6
+  },
+  "crossref": {
+   "title": "Ranking the Contribution of Ankylosing Spondylitis-associated Endoplasmic Reticulum Aminopeptidase 1 (ERAP1) Polymorphisms to Shaping the HLA-B*27 Peptidome",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1308-1323",
+   "doi": "10.1074/mcp.ra117.000565",
+   "n_authors": 6
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "sanzbravo2018b": {
+  "doi": "10.1074/mcp.RA118.000778",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "29769354",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 7,
+  "sources": {
+   "n_pubmed": 7,
+   "n_crossref": 7,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Allele-specific Alterations in the Peptidome Underlie the Joint Association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1564-1577",
+   "doi": "10.1074/mcp.RA118.000778",
+   "n_authors": 7
+  },
+  "crossref": {
+   "title": "Allele-specific Alterations in the Peptidome Underlie the Joint Association of HLA-A*29:02 and Endoplasmic Reticulum Aminopeptidase 2 (ERAP2) with Birdshot Chorioretinopathy",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2018",
+   "volume": "17",
+   "pages": "1564-1577",
+   "doi": "10.1074/mcp.ra118.000778",
+   "n_authors": 7
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "venema2021": {
+  "doi": "10.3389/fimmu.2021.634441",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "33717175",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 12,
+  "sources": {
+   "n_pubmed": 12,
+   "n_crossref": 12,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29.",
+   "journal": "Front Immunol",
+   "year": "2021",
+   "volume": "12",
+   "pages": "634441",
+   "doi": "10.3389/fimmu.2021.634441",
+   "n_authors": 12
+  },
+  "crossref": {
+   "title": "ERAP2 Increases the Abundance of a Peptide Submotif Highly Selective for the Birdshot Uveitis-Associated HLA-A29",
+   "journal": "Frontiers in Immunology",
+   "year": "2021",
+   "volume": "12",
+   "pages": null,
+   "doi": "10.3389/fimmu.2021.634441",
+   "n_authors": 12
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "shapiro2025": {
+  "doi": "10.1016/j.mcpro.2025.100951",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "40113210",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 8,
+  "sources": {
+   "n_pubmed": 8,
+   "n_crossref": 8,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Deleterious KOs in the HLA Class I Antigen Processing and Presentation Machinery Induce Distinct Changes in the Immunopeptidome.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2025",
+   "volume": "24",
+   "pages": "100951",
+   "doi": "10.1016/j.mcpro.2025.100951",
+   "n_authors": 8
+  },
+  "crossref": {
+   "title": "Deleterious KOs in the HLA Class I Antigen Processing and Presentation Machinery Induce Distinct Changes in the Immunopeptidome",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2025",
+   "volume": "24",
+   "pages": "100951",
+   "doi": "10.1016/j.mcpro.2025.100951",
+   "n_authors": 8
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "guasp2019": {
+  "doi": "10.1074/mcp.RA119.001515",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "31092671",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 9,
+  "sources": {
+   "n_pubmed": 9,
+   "n_crossref": 9,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Redundancy and Complementarity between ERAP1 and ERAP2 Revealed by their Effects on the Behcet's Disease-associated HLA-B*51 Peptidome.",
+   "journal": "Mol Cell Proteomics",
+   "year": "2019",
+   "volume": "18",
+   "pages": "1491-1510",
+   "doi": "10.1074/mcp.RA119.001515",
+   "n_authors": 9
+  },
+  "crossref": {
+   "title": "Redundancy and Complementarity between ERAP1 and ERAP2 Revealed by their Effects on the Behcet's Disease-associated HLA-B*51 Peptidome*[S]",
+   "journal": "Molecular &amp; Cellular Proteomics",
+   "year": "2019",
+   "volume": "18",
+   "pages": "1491-1510",
+   "doi": "10.1074/mcp.ra119.001515",
+   "n_authors": 9
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "nikopaschou2026": {
+  "doi": "10.1111/imm.70056",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "41130749",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 7,
+  "sources": {
+   "n_pubmed": 7,
+   "n_crossref": 7,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "ERAP1 Allotypes 2 and 10 Differentially Regulate the Immunopeptidome of Melanocytes.",
+   "journal": "Immunology",
+   "year": "2026",
+   "volume": "177",
+   "pages": "398-412",
+   "doi": "10.1111/imm.70056",
+   "n_authors": 7
+  },
+  "crossref": {
+   "title": "<scp>ERAP1</scp>\n                    Allotypes 2 and 10 Differentially Regulate the Immunopeptidome of Melanocytes",
+   "journal": "Immunology",
+   "year": "2025",
+   "volume": "177",
+   "pages": "398-412",
+   "doi": "10.1111/imm.70056",
+   "n_authors": 7
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ },
+ "wang2026": {
+  "doi": "10.1038/s41587-026-03128-x",
+  "pmid_in_entry": null,
+  "pmid_from_doi": "42129507",
+  "pmid_agree": true,
+  "given_names_are_initials_only": false,
+  "n_authors_bib": 15,
+  "sources": {
+   "n_pubmed": 15,
+   "n_crossref": 15,
+   "mismatches": [],
+   "agree": true,
+   "reason": "the two primary records agree"
+  },
+  "pubmed": {
+   "title": "Deep peptide recognition profiling decodes TCR specificity and enables disease-associated antigen discovery.",
+   "journal": "Nat Biotechnol",
+   "year": "2026",
+   "volume": null,
+   "pages": null,
+   "doi": "10.1038/s41587-026-03128-x",
+   "n_authors": 15
+  },
+  "crossref": {
+   "title": "Deep peptide recognition profiling decodes TCR specificity and enables disease-associated antigen discovery",
+   "journal": "Nature Biotechnology",
+   "year": "2026",
+   "volume": null,
+   "pages": null,
+   "doi": "10.1038/s41587-026-03128-x",
+   "n_authors": 15
+  },
+  "bib_vs_primary": [],
+  "verdict": "VERIFIED"
+ }
+}

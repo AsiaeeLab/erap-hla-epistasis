@@ -1,0 +1,80 @@
+{
+  "silac_dk1g8": {
+    "A29_rep1": {
+      "n_uniquely_mapped": 2356,
+      "n_heavy_missing_dropped": 269,
+      "n_light_missing_floor_retained": 117,
+      "n_primary": 2087,
+      "n_both_channels": 1970,
+      "sanzbravo_akmrq_binary": {
+        "beta_D": 1.1139646106008805,
+        "se_D": 0.09141830200745447,
+        "r2": 0.07965268006742776,
+        "exact_5residue_p_right": 0.0005804953560371517,
+        "n_five_residue_sets": 15504
+      },
+      "both_channels_continuous": {
+        "beta_D": 0.7827966959135583,
+        "se_D": 0.09191063430790168,
+        "r2": 0.11177301967351638,
+        "p_beta_right": 0.04095904095904096,
+        "p_t_right": 0.004995004995004995,
+        "p_beta_sd_right": 0.015984015984015984,
+        "top2_residues_by_mean": [
+          "R",
+          "A"
+        ],
+        "mean_R": 1.1174710990878234,
+        "mean_A": 1.0287367280122381,
+        "mean_L": -0.2125655078939474,
+        "mean_P": 0.5052642119283539,
+        "rank_L": 18,
+        "rank_P": 7
+      }
+    },
+    "A29_rep2": {
+      "n_uniquely_mapped": 1987,
+      "n_heavy_missing_dropped": 124,
+      "n_light_missing_floor_retained": 166,
+      "n_primary": 1863,
+      "n_both_channels": 1697,
+      "sanzbravo_akmrq_binary": {
+        "beta_D": 1.086819891005367,
+        "se_D": 0.1206358938449594,
+        "r2": 0.08340596954399382,
+        "exact_5residue_p_right": 0.0013544891640866873,
+        "n_five_residue_sets": 15504
+      },
+      "both_channels_continuous": {
+        "beta_D": 0.6917764687395297,
+        "se_D": 0.11758921137900413,
+        "r2": 0.07951671728136822,
+        "p_beta_right": 0.058941058941058944,
+        "p_t_right": 0.06493506493506493,
+        "p_beta_sd_right": 0.061938061938061936,
+        "top2_residues_by_mean": [
+          "R",
+          "A"
+        ],
+        "mean_R": 1.025821654088079,
+        "mean_A": 1.0004756274600413,
+        "mean_L": -0.3485212798558317,
+        "mean_P": 0.3100088010804513,
+        "rank_L": 19,
+        "rank_P": 8
+      }
+    }
+  },
+  "reference_and_a375_denominators": {
+    "ref_distinct_sequences": 130606,
+    "ref_B5101_n": 1698,
+    "ref_B5101_rk_count": 7,
+    "ref_B5101_rk_frac": 0.004122497055359246,
+    "ref_A0301_n": 1965,
+    "ref_A0301_rk_count": 751,
+    "ref_A0301_rk_frac": 0.3821882951653944,
+    "a375_outcome_eligible_n": 1842,
+    "a375_unassigned_n": 232,
+    "a375_unassigned_frac": 0.1259500542888165
+  }
+}

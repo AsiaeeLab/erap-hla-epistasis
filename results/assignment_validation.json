@@ -1,0 +1,803 @@
+{
+ "KO_donor": {
+  "genotype": [
+   "HLA-A*29:02",
+   "HLA-A*03:01",
+   "HLA-B*40:01",
+   "HLA-B*44:03",
+   "HLA-C*16:01",
+   "HLA-C*03:04"
+  ],
+  "alleles_without_reference_set": [],
+  "n_per_allele": 970,
+  "regimes": {
+   "equal": {
+    "alleles": {
+     "HLA-A*29:02": {
+      "precision_median": 0.8872493877135684,
+      "recall_median": 0.7752577319587629,
+      "unassigned_fraction_median": 0.20515463917525772,
+      "passes_0.50_rule": true
+     },
+     "HLA-A*03:01": {
+      "precision_median": 0.9748177490470251,
+      "recall_median": 0.756701030927835,
+      "unassigned_fraction_median": 0.14432989690721648,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*40:01": {
+      "precision_median": 0.9344645767424025,
+      "recall_median": 0.822680412371134,
+      "unassigned_fraction_median": 0.17422680412371133,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 0.9971870604781997,
+      "recall_median": 0.7309278350515463,
+      "unassigned_fraction_median": 0.2,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*16:01": {
+      "precision_median": 0.8272251308900523,
+      "recall_median": 0.3149484536082474,
+      "unassigned_fraction_median": 0.6164948453608248,
+      "passes_0.50_rule": false
+     },
+     "HLA-C*03:04": {
+      "precision_median": 0.927536231884058,
+      "recall_median": 0.06701030927835051,
+      "unassigned_fraction_median": 0.8938144329896908,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*03:01->HLA-A*03:01": 73442,
+     "HLA-A*03:01->HLA-A*29:02": 5383,
+     "HLA-A*03:01->HLA-B*40:01": 48,
+     "HLA-A*03:01->HLA-C*03:04": 162,
+     "HLA-A*03:01->HLA-C*16:01": 1570,
+     "HLA-A*03:01->unassigned": 13249,
+     "HLA-A*29:02->HLA-A*03:01": 246,
+     "HLA-A*29:02->HLA-A*29:02": 75200,
+     "HLA-A*29:02->HLA-C*03:04": 86,
+     "HLA-A*29:02->HLA-C*16:01": 1616,
+     "HLA-A*29:02->unassigned": 19852,
+     "HLA-B*40:01->HLA-A*03:01": 96,
+     "HLA-B*40:01->HLA-B*40:01": 79799,
+     "HLA-B*40:01->HLA-B*44:03": 80,
+     "HLA-B*40:01->HLA-C*03:04": 11,
+     "HLA-B*40:01->HLA-C*16:01": 99,
+     "HLA-B*40:01->unassigned": 16710,
+     "HLA-B*44:03->HLA-B*40:01": 5498,
+     "HLA-B*44:03->HLA-B*44:03": 70900,
+     "HLA-B*44:03->HLA-C*03:04": 30,
+     "HLA-B*44:03->unassigned": 18070,
+     "HLA-C*03:04->HLA-A*03:01": 34,
+     "HLA-C*03:04->HLA-A*29:02": 86,
+     "HLA-C*03:04->HLA-C*03:04": 6306,
+     "HLA-C*03:04->HLA-C*16:01": 3108,
+     "HLA-C*03:04->unassigned": 81677,
+     "HLA-C*16:01->HLA-A*03:01": 1547,
+     "HLA-C*16:01->HLA-A*29:02": 4057,
+     "HLA-C*16:01->HLA-B*44:03": 89,
+     "HLA-C*16:01->HLA-C*03:04": 459,
+     "HLA-C*16:01->HLA-C*16:01": 30288,
+     "HLA-C*16:01->unassigned": 58727
+    },
+    "draw_n": {
+     "HLA-A*29:02": 970,
+     "HLA-A*03:01": 970,
+     "HLA-B*40:01": 970,
+     "HLA-B*44:03": 970,
+     "HLA-C*16:01": 970,
+     "HLA-C*03:04": 970
+    }
+   },
+   "matched": {
+    "alleles": {
+     "HLA-A*29:02": {
+      "precision_median": 0.986562150055991,
+      "recall_median": 0.7755281690140845,
+      "unassigned_fraction_median": 0.20422535211267606,
+      "passes_0.50_rule": true
+     },
+     "HLA-A*03:01": {
+      "precision_median": 0.9813664596273292,
+      "recall_median": 0.7581395348837209,
+      "unassigned_fraction_median": 0.14418604651162792,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*40:01": {
+      "precision_median": 0.6363636363636364,
+      "recall_median": 0.8888888888888888,
+      "unassigned_fraction_median": 0.1111111111111111,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 1.0,
+      "recall_median": 0.7205882352941176,
+      "unassigned_fraction_median": 0.21323529411764705,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*16:01": {
+      "precision_median": 0.2619825708061002,
+      "recall_median": 0.3076923076923077,
+      "unassigned_fraction_median": 0.6153846153846154,
+      "passes_0.50_rule": false
+     },
+     "HLA-C*03:04": {
+      "precision_median": 0.0,
+      "recall_median": NaN,
+      "unassigned_fraction_median": NaN,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*03:01->HLA-A*03:01": 16304,
+     "HLA-A*03:01->HLA-A*29:02": 1119,
+     "HLA-A*03:01->HLA-B*40:01": 4,
+     "HLA-A*03:01->HLA-C*03:04": 27,
+     "HLA-A*03:01->HLA-C*16:01": 367,
+     "HLA-A*03:01->unassigned": 2878,
+     "HLA-A*29:02->HLA-A*03:01": 300,
+     "HLA-A*29:02->HLA-A*29:02": 88100,
+     "HLA-A*29:02->HLA-C*03:04": 100,
+     "HLA-A*29:02->HLA-C*16:01": 1900,
+     "HLA-A*29:02->unassigned": 23200,
+     "HLA-B*40:01->HLA-A*03:01": 1,
+     "HLA-B*40:01->HLA-B*40:01": 743,
+     "HLA-B*40:01->HLA-C*03:04": 1,
+     "HLA-B*40:01->HLA-C*16:01": 1,
+     "HLA-B*40:01->unassigned": 154,
+     "HLA-B*44:03->HLA-B*40:01": 457,
+     "HLA-B*44:03->HLA-B*44:03": 4915,
+     "HLA-B*44:03->HLA-C*03:04": 4,
+     "HLA-B*44:03->unassigned": 1380,
+     "HLA-C*16:01->HLA-A*03:01": 50,
+     "HLA-C*16:01->HLA-A*29:02": 121,
+     "HLA-C*16:01->HLA-B*44:03": 3,
+     "HLA-C*16:01->HLA-C*03:04": 11,
+     "HLA-C*16:01->HLA-C*16:01": 815,
+     "HLA-C*16:01->unassigned": 1572
+    },
+    "draw_n": {
+     "HLA-A*29:02": 1136,
+     "HLA-A*03:01": 215,
+     "HLA-B*40:01": 9,
+     "HLA-B*44:03": 68,
+     "HLA-C*16:01": 26,
+     "HLA-C*03:04": 0
+    }
+   },
+   "matched_w632": {
+    "alleles": {
+     "HLA-A*29:02": {
+      "precision_median": 0.671758395522388,
+      "recall_median": 0.7727272727272727,
+      "unassigned_fraction_median": 0.2,
+      "passes_0.50_rule": true
+     },
+     "HLA-A*03:01": {
+      "precision_median": 0.9951099952175992,
+      "recall_median": 0.7586206896551724,
+      "unassigned_fraction_median": 0.14559386973180077,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*40:01": {
+      "precision_median": 0.830055947035754,
+      "recall_median": 0.8211382113821138,
+      "unassigned_fraction_median": 0.17479674796747968,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 1.0,
+      "recall_median": 0.7309278350515463,
+      "unassigned_fraction_median": 0.2,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*16:01": {
+      "precision_median": 0.6,
+      "recall_median": 0.3076923076923077,
+      "unassigned_fraction_median": 0.6153846153846154,
+      "passes_0.50_rule": false
+     },
+     "HLA-C*03:04": {
+      "precision_median": 0.0,
+      "recall_median": 0.0,
+      "unassigned_fraction_median": 1.0,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*03:01->HLA-A*03:01": 39485,
+     "HLA-A*03:01->HLA-A*29:02": 3985,
+     "HLA-A*03:01->HLA-B*40:01": 22,
+     "HLA-A*03:01->HLA-C*03:04": 107,
+     "HLA-A*03:01->HLA-C*16:01": 863,
+     "HLA-A*03:01->unassigned": 7547,
+     "HLA-A*29:02->HLA-A*03:01": 30,
+     "HLA-A*29:02->HLA-A*29:02": 8530,
+     "HLA-A*29:02->HLA-C*03:04": 6,
+     "HLA-A*29:02->HLA-C*16:01": 184,
+     "HLA-A*29:02->unassigned": 2250,
+     "HLA-B*40:01->HLA-A*03:01": 36,
+     "HLA-B*40:01->HLA-B*40:01": 30289,
+     "HLA-B*40:01->HLA-B*44:03": 28,
+     "HLA-B*40:01->HLA-C*03:04": 8,
+     "HLA-B*40:01->HLA-C*16:01": 32,
+     "HLA-B*40:01->unassigned": 6467,
+     "HLA-B*44:03->HLA-B*40:01": 6152,
+     "HLA-B*44:03->HLA-B*44:03": 70900,
+     "HLA-B*44:03->HLA-C*03:04": 65,
+     "HLA-B*44:03->unassigned": 18843,
+     "HLA-C*03:04->HLA-C*03:04": 38,
+     "HLA-C*03:04->HLA-C*16:01": 22,
+     "HLA-C*03:04->unassigned": 436,
+     "HLA-C*16:01->HLA-A*03:01": 95,
+     "HLA-C*16:01->HLA-A*29:02": 232,
+     "HLA-C*16:01->HLA-B*44:03": 6,
+     "HLA-C*16:01->HLA-C*03:04": 19,
+     "HLA-C*16:01->HLA-C*16:01": 1634,
+     "HLA-C*16:01->unassigned": 3171
+    },
+    "draw_n": {
+     "HLA-A*29:02": 110,
+     "HLA-A*03:01": 522,
+     "HLA-B*40:01": 369,
+     "HLA-B*44:03": 970,
+     "HLA-C*16:01": 52,
+     "HLA-C*03:04": 5
+    }
+   }
+  },
+  "alleles": {
+   "HLA-A*29:02": {
+    "precision_median": 0.8872493877135684,
+    "recall_median": 0.7752577319587629,
+    "unassigned_fraction_median": 0.20515463917525772,
+    "passes_0.50_rule": true
+   },
+   "HLA-A*03:01": {
+    "precision_median": 0.9748177490470251,
+    "recall_median": 0.756701030927835,
+    "unassigned_fraction_median": 0.14432989690721648,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*40:01": {
+    "precision_median": 0.9344645767424025,
+    "recall_median": 0.822680412371134,
+    "unassigned_fraction_median": 0.17422680412371133,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*44:03": {
+    "precision_median": 0.9971870604781997,
+    "recall_median": 0.7309278350515463,
+    "unassigned_fraction_median": 0.2,
+    "passes_0.50_rule": true
+   },
+   "HLA-C*16:01": {
+    "precision_median": 0.8272251308900523,
+    "recall_median": 0.3149484536082474,
+    "unassigned_fraction_median": 0.6164948453608248,
+    "passes_0.50_rule": false
+   },
+   "HLA-C*03:04": {
+    "precision_median": 0.927536231884058,
+    "recall_median": 0.06701030927835051,
+    "unassigned_fraction_median": 0.8938144329896908,
+    "passes_0.50_rule": false
+   }
+  },
+  "confusion_counts_summed_over_resamples": {
+   "HLA-A*03:01->HLA-A*03:01": 73442,
+   "HLA-A*03:01->HLA-A*29:02": 5383,
+   "HLA-A*03:01->HLA-B*40:01": 48,
+   "HLA-A*03:01->HLA-C*03:04": 162,
+   "HLA-A*03:01->HLA-C*16:01": 1570,
+   "HLA-A*03:01->unassigned": 13249,
+   "HLA-A*29:02->HLA-A*03:01": 246,
+   "HLA-A*29:02->HLA-A*29:02": 75200,
+   "HLA-A*29:02->HLA-C*03:04": 86,
+   "HLA-A*29:02->HLA-C*16:01": 1616,
+   "HLA-A*29:02->unassigned": 19852,
+   "HLA-B*40:01->HLA-A*03:01": 96,
+   "HLA-B*40:01->HLA-B*40:01": 79799,
+   "HLA-B*40:01->HLA-B*44:03": 80,
+   "HLA-B*40:01->HLA-C*03:04": 11,
+   "HLA-B*40:01->HLA-C*16:01": 99,
+   "HLA-B*40:01->unassigned": 16710,
+   "HLA-B*44:03->HLA-B*40:01": 5498,
+   "HLA-B*44:03->HLA-B*44:03": 70900,
+   "HLA-B*44:03->HLA-C*03:04": 30,
+   "HLA-B*44:03->unassigned": 18070,
+   "HLA-C*03:04->HLA-A*03:01": 34,
+   "HLA-C*03:04->HLA-A*29:02": 86,
+   "HLA-C*03:04->HLA-C*03:04": 6306,
+   "HLA-C*03:04->HLA-C*16:01": 3108,
+   "HLA-C*03:04->unassigned": 81677,
+   "HLA-C*16:01->HLA-A*03:01": 1547,
+   "HLA-C*16:01->HLA-A*29:02": 4057,
+   "HLA-C*16:01->HLA-B*44:03": 89,
+   "HLA-C*16:01->HLA-C*03:04": 459,
+   "HLA-C*16:01->HLA-C*16:01": 30288,
+   "HLA-C*16:01->unassigned": 58727
+  }
+ },
+ "A375": {
+  "genotype": [
+   "HLA-A*01:01",
+   "HLA-A*02:01",
+   "HLA-B*44:03",
+   "HLA-B*57:01",
+   "HLA-C*06:02",
+   "HLA-C*16:02"
+  ],
+  "alleles_without_reference_set": [
+   "HLA-C*16:02"
+  ],
+  "n_per_allele": 970,
+  "regimes": {
+   "equal": {
+    "alleles": {
+     "HLA-A*01:01": {
+      "precision_median": 0.9987460810118144,
+      "recall_median": 0.8237113402061855,
+      "unassigned_fraction_median": 0.13195876288659794,
+      "passes_0.50_rule": true
+     },
+     "HLA-A*02:01": {
+      "precision_median": 0.948541872616862,
+      "recall_median": 0.8536082474226804,
+      "unassigned_fraction_median": 0.12783505154639174,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 0.9946524064171123,
+      "recall_median": 0.9587628865979382,
+      "unassigned_fraction_median": 0.029896907216494847,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*57:01": {
+      "precision_median": 0.9824840320196357,
+      "recall_median": 0.6371134020618556,
+      "unassigned_fraction_median": 0.3237113402061856,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*06:02": {
+      "precision_median": 0.9951807228915662,
+      "recall_median": 0.43195876288659796,
+      "unassigned_fraction_median": 0.41855670103092785,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*01:01->HLA-A*01:01": 79861,
+     "HLA-A*01:01->HLA-A*02:01": 499,
+     "HLA-A*01:01->HLA-B*44:03": 67,
+     "HLA-A*01:01->HLA-B*57:01": 358,
+     "HLA-A*01:01->HLA-C*16:02": 3404,
+     "HLA-A*01:01->unassigned": 12811,
+     "HLA-A*02:01->HLA-A*01:01": 46,
+     "HLA-A*02:01->HLA-A*02:01": 82698,
+     "HLA-A*02:01->HLA-B*44:03": 92,
+     "HLA-A*02:01->HLA-B*57:01": 12,
+     "HLA-A*02:01->HLA-C*06:02": 159,
+     "HLA-A*02:01->HLA-C*16:02": 1566,
+     "HLA-A*02:01->unassigned": 12204,
+     "HLA-B*44:03->HLA-A*02:01": 71,
+     "HLA-B*44:03->HLA-B*44:03": 93000,
+     "HLA-B*44:03->HLA-B*57:01": 600,
+     "HLA-B*44:03->HLA-C*16:02": 239,
+     "HLA-B*44:03->unassigned": 2267,
+     "HLA-B*57:01->HLA-A*01:01": 71,
+     "HLA-B*57:01->HLA-A*02:01": 68,
+     "HLA-B*57:01->HLA-B*44:03": 148,
+     "HLA-B*57:01->HLA-B*57:01": 61715,
+     "HLA-B*57:01->HLA-C*06:02": 70,
+     "HLA-B*57:01->HLA-C*16:02": 3372,
+     "HLA-B*57:01->unassigned": 30860,
+     "HLA-C*06:02->HLA-A*02:01": 3900,
+     "HLA-C*06:02->HLA-B*44:03": 234,
+     "HLA-C*06:02->HLA-B*57:01": 170,
+     "HLA-C*06:02->HLA-C*06:02": 41904,
+     "HLA-C*06:02->HLA-C*16:02": 9232,
+     "HLA-C*06:02->unassigned": 36944
+    },
+    "draw_n": {
+     "HLA-A*01:01": 970,
+     "HLA-A*02:01": 970,
+     "HLA-B*44:03": 970,
+     "HLA-B*57:01": 970,
+     "HLA-C*06:02": 970
+    }
+   },
+   "matched": {
+    "alleles": {
+     "HLA-A*01:01": {
+      "precision_median": 1.0,
+      "recall_median": 0.8234323432343233,
+      "unassigned_fraction_median": 0.132013201320132,
+      "passes_0.50_rule": true
+     },
+     "HLA-A*02:01": {
+      "precision_median": 0.9899623430435385,
+      "recall_median": 0.8519736842105263,
+      "unassigned_fraction_median": 0.12609649122807018,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 0.9989258861439313,
+      "recall_median": 0.9587628865979382,
+      "unassigned_fraction_median": 0.029896907216494847,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*57:01": {
+      "precision_median": 0.9388634630053394,
+      "recall_median": 0.6428571428571429,
+      "unassigned_fraction_median": 0.32142857142857145,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*06:02": {
+      "precision_median": 0.9375,
+      "recall_median": 0.421875,
+      "unassigned_fraction_median": 0.4375,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*01:01->HLA-A*01:01": 24944,
+     "HLA-A*01:01->HLA-A*02:01": 152,
+     "HLA-A*01:01->HLA-B*44:03": 30,
+     "HLA-A*01:01->HLA-B*57:01": 104,
+     "HLA-A*01:01->HLA-C*16:02": 1077,
+     "HLA-A*01:01->unassigned": 3993,
+     "HLA-A*02:01->HLA-A*01:01": 17,
+     "HLA-A*02:01->HLA-A*02:01": 38864,
+     "HLA-A*02:01->HLA-B*44:03": 50,
+     "HLA-A*02:01->HLA-B*57:01": 11,
+     "HLA-A*02:01->HLA-C*06:02": 79,
+     "HLA-A*02:01->HLA-C*16:02": 767,
+     "HLA-A*02:01->unassigned": 5781,
+     "HLA-B*44:03->HLA-A*02:01": 91,
+     "HLA-B*44:03->HLA-B*44:03": 93000,
+     "HLA-B*44:03->HLA-B*57:01": 600,
+     "HLA-B*44:03->HLA-C*16:02": 340,
+     "HLA-B*44:03->unassigned": 2662,
+     "HLA-B*57:01->HLA-A*01:01": 13,
+     "HLA-B*57:01->HLA-A*02:01": 10,
+     "HLA-B*57:01->HLA-B*44:03": 22,
+     "HLA-B*57:01->HLA-B*57:01": 10778,
+     "HLA-B*57:01->HLA-C*06:02": 14,
+     "HLA-B*57:01->HLA-C*16:02": 576,
+     "HLA-B*57:01->unassigned": 5301,
+     "HLA-C*06:02->HLA-A*02:01": 161,
+     "HLA-C*06:02->HLA-B*44:03": 7,
+     "HLA-C*06:02->HLA-B*57:01": 6,
+     "HLA-C*06:02->HLA-C*06:02": 1380,
+     "HLA-C*06:02->HLA-C*16:02": 303,
+     "HLA-C*06:02->unassigned": 1292
+    },
+    "draw_n": {
+     "HLA-A*01:01": 303,
+     "HLA-A*02:01": 456,
+     "HLA-B*44:03": 970,
+     "HLA-B*57:01": 168,
+     "HLA-C*06:02": 32
+    }
+   }
+  },
+  "alleles": {
+   "HLA-A*01:01": {
+    "precision_median": 0.9987460810118144,
+    "recall_median": 0.8237113402061855,
+    "unassigned_fraction_median": 0.13195876288659794,
+    "passes_0.50_rule": true
+   },
+   "HLA-A*02:01": {
+    "precision_median": 0.948541872616862,
+    "recall_median": 0.8536082474226804,
+    "unassigned_fraction_median": 0.12783505154639174,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*44:03": {
+    "precision_median": 0.9946524064171123,
+    "recall_median": 0.9587628865979382,
+    "unassigned_fraction_median": 0.029896907216494847,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*57:01": {
+    "precision_median": 0.9824840320196357,
+    "recall_median": 0.6371134020618556,
+    "unassigned_fraction_median": 0.3237113402061856,
+    "passes_0.50_rule": true
+   },
+   "HLA-C*06:02": {
+    "precision_median": 0.9951807228915662,
+    "recall_median": 0.43195876288659796,
+    "unassigned_fraction_median": 0.41855670103092785,
+    "passes_0.50_rule": false
+   }
+  },
+  "confusion_counts_summed_over_resamples": {
+   "HLA-A*01:01->HLA-A*01:01": 79861,
+   "HLA-A*01:01->HLA-A*02:01": 499,
+   "HLA-A*01:01->HLA-B*44:03": 67,
+   "HLA-A*01:01->HLA-B*57:01": 358,
+   "HLA-A*01:01->HLA-C*16:02": 3404,
+   "HLA-A*01:01->unassigned": 12811,
+   "HLA-A*02:01->HLA-A*01:01": 46,
+   "HLA-A*02:01->HLA-A*02:01": 82698,
+   "HLA-A*02:01->HLA-B*44:03": 92,
+   "HLA-A*02:01->HLA-B*57:01": 12,
+   "HLA-A*02:01->HLA-C*06:02": 159,
+   "HLA-A*02:01->HLA-C*16:02": 1566,
+   "HLA-A*02:01->unassigned": 12204,
+   "HLA-B*44:03->HLA-A*02:01": 71,
+   "HLA-B*44:03->HLA-B*44:03": 93000,
+   "HLA-B*44:03->HLA-B*57:01": 600,
+   "HLA-B*44:03->HLA-C*16:02": 239,
+   "HLA-B*44:03->unassigned": 2267,
+   "HLA-B*57:01->HLA-A*01:01": 71,
+   "HLA-B*57:01->HLA-A*02:01": 68,
+   "HLA-B*57:01->HLA-B*44:03": 148,
+   "HLA-B*57:01->HLA-B*57:01": 61715,
+   "HLA-B*57:01->HLA-C*06:02": 70,
+   "HLA-B*57:01->HLA-C*16:02": 3372,
+   "HLA-B*57:01->unassigned": 30860,
+   "HLA-C*06:02->HLA-A*02:01": 3900,
+   "HLA-C*06:02->HLA-B*44:03": 234,
+   "HLA-C*06:02->HLA-B*57:01": 170,
+   "HLA-C*06:02->HLA-C*06:02": 41904,
+   "HLA-C*06:02->HLA-C*16:02": 9232,
+   "HLA-C*06:02->unassigned": 36944
+  }
+ },
+ "HAP1": {
+  "genotype": [
+   "HLA-A*02:01",
+   "HLA-B*40:01",
+   "HLA-C*03:04"
+  ],
+  "alleles_without_reference_set": [],
+  "n_per_allele": 2451,
+  "regimes": {
+   "equal": {
+    "alleles": {
+     "HLA-A*02:01": {
+      "precision_median": 0.9321326467525831,
+      "recall_median": 0.8737250101999183,
+      "unassigned_fraction_median": 0.10995512035903712,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*40:01": {
+      "precision_median": 0.9987234042553191,
+      "recall_median": 0.9596083231334149,
+      "unassigned_fraction_median": 0.028967768257853937,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*03:04": {
+      "precision_median": 0.9740068661108386,
+      "recall_median": 0.8102815177478581,
+      "unassigned_fraction_median": 0.11301509587923296,
+      "passes_0.50_rule": true
+     }
+    },
+    "confusion": {
+     "HLA-A*02:01->HLA-A*02:01": 214237,
+     "HLA-A*02:01->HLA-B*40:01": 257,
+     "HLA-A*02:01->HLA-C*03:04": 3762,
+     "HLA-A*02:01->unassigned": 26844,
+     "HLA-B*40:01->HLA-A*02:01": 108,
+     "HLA-B*40:01->HLA-B*40:01": 235123,
+     "HLA-B*40:01->HLA-C*03:04": 2583,
+     "HLA-B*40:01->unassigned": 6898,
+     "HLA-C*03:04->HLA-A*02:01": 15547,
+     "HLA-C*03:04->HLA-B*40:01": 100,
+     "HLA-C*03:04->HLA-C*03:04": 197607,
+     "HLA-C*03:04->unassigned": 26209
+    },
+    "draw_n": {
+     "HLA-A*02:01": 2451,
+     "HLA-B*40:01": 2451,
+     "HLA-C*03:04": 2451
+    }
+   },
+   "matched": {
+    "alleles": {
+     "HLA-A*02:01": {
+      "precision_median": 0.9777112934332697,
+      "recall_median": 0.8740272373540856,
+      "unassigned_fraction_median": 0.10992217898832685,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*40:01": {
+      "precision_median": 0.9993642720915448,
+      "recall_median": 0.9591214154972544,
+      "unassigned_fraction_median": 0.02928615009151922,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*03:04": {
+      "precision_median": 0.8845175100135965,
+      "recall_median": 0.8115823817292007,
+      "unassigned_fraction_median": 0.11256117455138662,
+      "passes_0.50_rule": true
+     }
+    },
+    "confusion": {
+     "HLA-A*02:01->HLA-A*02:01": 179649,
+     "HLA-A*02:01->HLA-B*40:01": 211,
+     "HLA-A*02:01->HLA-C*03:04": 3159,
+     "HLA-A*02:01->unassigned": 22581,
+     "HLA-B*40:01->HLA-A*02:01": 154,
+     "HLA-B*40:01->HLA-B*40:01": 314365,
+     "HLA-B*40:01->HLA-C*03:04": 3506,
+     "HLA-B*40:01->unassigned": 9330,
+     "HLA-C*03:04->HLA-A*02:01": 4017,
+     "HLA-C*03:04->HLA-B*40:01": 29,
+     "HLA-C*03:04->HLA-C*03:04": 49537,
+     "HLA-C*03:04->unassigned": 6525
+    },
+    "draw_n": {
+     "HLA-A*02:01": 2056,
+     "HLA-B*40:01": 3278,
+     "HLA-C*03:04": 613
+    }
+   }
+  },
+  "alleles": {
+   "HLA-A*02:01": {
+    "precision_median": 0.9321326467525831,
+    "recall_median": 0.8737250101999183,
+    "unassigned_fraction_median": 0.10995512035903712,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*40:01": {
+    "precision_median": 0.9987234042553191,
+    "recall_median": 0.9596083231334149,
+    "unassigned_fraction_median": 0.028967768257853937,
+    "passes_0.50_rule": true
+   },
+   "HLA-C*03:04": {
+    "precision_median": 0.9740068661108386,
+    "recall_median": 0.8102815177478581,
+    "unassigned_fraction_median": 0.11301509587923296,
+    "passes_0.50_rule": true
+   }
+  },
+  "confusion_counts_summed_over_resamples": {
+   "HLA-A*02:01->HLA-A*02:01": 214237,
+   "HLA-A*02:01->HLA-B*40:01": 257,
+   "HLA-A*02:01->HLA-C*03:04": 3762,
+   "HLA-A*02:01->unassigned": 26844,
+   "HLA-B*40:01->HLA-A*02:01": 108,
+   "HLA-B*40:01->HLA-B*40:01": 235123,
+   "HLA-B*40:01->HLA-C*03:04": 2583,
+   "HLA-B*40:01->unassigned": 6898,
+   "HLA-C*03:04->HLA-A*02:01": 15547,
+   "HLA-C*03:04->HLA-B*40:01": 100,
+   "HLA-C*03:04->HLA-C*03:04": 197607,
+   "HLA-C*03:04->unassigned": 26209
+  }
+ },
+ "PF97387": {
+  "genotype": [
+   "HLA-A*29:02",
+   "HLA-B*44:03",
+   "HLA-C*16:01"
+  ],
+  "alleles_without_reference_set": [],
+  "n_per_allele": 970,
+  "regimes": {
+   "equal": {
+    "alleles": {
+     "HLA-A*29:02": {
+      "precision_median": 0.9451029106385098,
+      "recall_median": 0.7814432989690722,
+      "unassigned_fraction_median": 0.17938144329896907,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 0.9989200863930886,
+      "recall_median": 0.9536082474226805,
+      "unassigned_fraction_median": 0.03814432989690722,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*16:01": {
+      "precision_median": 0.9420805118094897,
+      "recall_median": 0.7139175257731959,
+      "unassigned_fraction_median": 0.23556701030927835,
+      "passes_0.50_rule": true
+     }
+    },
+    "confusion": {
+     "HLA-A*29:02->HLA-A*29:02": 75783,
+     "HLA-A*29:02->HLA-C*16:01": 3888,
+     "HLA-A*29:02->unassigned": 17329,
+     "HLA-B*44:03->HLA-B*44:03": 92500,
+     "HLA-B*44:03->HLA-C*16:01": 714,
+     "HLA-B*44:03->unassigned": 3366,
+     "HLA-C*16:01->HLA-A*29:02": 4384,
+     "HLA-C*16:01->HLA-B*44:03": 110,
+     "HLA-C*16:01->HLA-C*16:01": 68864,
+     "HLA-C*16:01->unassigned": 22386
+    },
+    "draw_n": {
+     "HLA-A*29:02": 970,
+     "HLA-B*44:03": 970,
+     "HLA-C*16:01": 970
+    }
+   },
+   "matched": {
+    "alleles": {
+     "HLA-A*29:02": {
+      "precision_median": 0.9977502812148481,
+      "recall_median": 0.7814977973568282,
+      "unassigned_fraction_median": 0.17885462555066078,
+      "passes_0.50_rule": true
+     },
+     "HLA-B*44:03": {
+      "precision_median": 1.0,
+      "recall_median": 0.954954954954955,
+      "unassigned_fraction_median": 0.038288288288288286,
+      "passes_0.50_rule": true
+     },
+     "HLA-C*16:01": {
+      "precision_median": 0.4177215189873418,
+      "recall_median": 0.7021276595744681,
+      "unassigned_fraction_median": 0.23404255319148937,
+      "passes_0.50_rule": false
+     }
+    },
+    "confusion": {
+     "HLA-A*29:02->HLA-A*29:02": 88713,
+     "HLA-A*29:02->HLA-C*16:01": 4494,
+     "HLA-A*29:02->unassigned": 20293,
+     "HLA-B*44:03->HLA-B*44:03": 21158,
+     "HLA-B*44:03->HLA-C*16:01": 166,
+     "HLA-B*44:03->unassigned": 768,
+     "HLA-C*16:01->HLA-A*29:02": 225,
+     "HLA-C*16:01->HLA-B*44:03": 7,
+     "HLA-C*16:01->HLA-C*16:01": 3317,
+     "HLA-C*16:01->unassigned": 1093
+    },
+    "draw_n": {
+     "HLA-A*29:02": 1135,
+     "HLA-B*44:03": 222,
+     "HLA-C*16:01": 47
+    }
+   }
+  },
+  "alleles": {
+   "HLA-A*29:02": {
+    "precision_median": 0.9451029106385098,
+    "recall_median": 0.7814432989690722,
+    "unassigned_fraction_median": 0.17938144329896907,
+    "passes_0.50_rule": true
+   },
+   "HLA-B*44:03": {
+    "precision_median": 0.9989200863930886,
+    "recall_median": 0.9536082474226805,
+    "unassigned_fraction_median": 0.03814432989690722,
+    "passes_0.50_rule": true
+   },
+   "HLA-C*16:01": {
+    "precision_median": 0.9420805118094897,
+    "recall_median": 0.7139175257731959,
+    "unassigned_fraction_median": 0.23556701030927835,
+    "passes_0.50_rule": true
+   }
+  },
+  "confusion_counts_summed_over_resamples": {
+   "HLA-A*29:02->HLA-A*29:02": 75783,
+   "HLA-A*29:02->HLA-C*16:01": 3888,
+   "HLA-A*29:02->unassigned": 17329,
+   "HLA-B*44:03->HLA-B*44:03": 92500,
+   "HLA-B*44:03->HLA-C*16:01": 714,
+   "HLA-B*44:03->unassigned": 3366,
+   "HLA-C*16:01->HLA-A*29:02": 4384,
+   "HLA-C*16:01->HLA-B*44:03": 110,
+   "HLA-C*16:01->HLA-C*16:01": 68864,
+   "HLA-C*16:01->unassigned": 22386
+  }
+ }
+}

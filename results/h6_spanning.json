@@ -1,0 +1,73 @@
+{
+ "pairs": [
+  {
+   "allele": "HLA-B*51:01",
+   "enzyme": "erap1",
+   "reported": true,
+   "S": 0.5223792697290931,
+   "percentile": 83.69565217391305
+  },
+  {
+   "allele": "HLA-C*06:02",
+   "enzyme": "erap1",
+   "reported": true,
+   "S": 0.45621090259159963,
+   "percentile": 69.56521739130434
+  },
+  {
+   "allele": "HLA-B*52:01",
+   "enzyme": "erap2",
+   "reported": false,
+   "S": 0.09347345132743363,
+   "percentile": 43.47826086956522
+  },
+  {
+   "allele": "HLA-B*27:05",
+   "enzyme": "erap1",
+   "reported": true,
+   "S": 0.2953249714937286,
+   "percentile": 32.608695652173914
+  },
+  {
+   "allele": "HLA-A*29:02",
+   "enzyme": "erap2",
+   "reported": true,
+   "S": 0.051056338028169015,
+   "percentile": 30.434782608695652
+  },
+  {
+   "allele": "HLA-B*52:01",
+   "enzyme": "erap1",
+   "reported": false,
+   "S": 0.2870575221238938,
+   "percentile": 29.347826086956523
+  },
+  {
+   "allele": "HLA-B*51:01",
+   "enzyme": "erap2",
+   "reported": false,
+   "S": 0.004122497055359246,
+   "percentile": 6.521739130434782
+  }
+ ],
+ "observed_sum_of_positive_percentiles": 216.30434782608694,
+ "exact_permutation_p_one_sided": 0.11428571428571428,
+ "n_labelings": 35,
+ "top4_are_the_reported_pairs": false,
+ "within_allele_B5101_erap1_gt_erap2": {
+  "erap1_pct": 83.69565217391305,
+  "erap2_pct": 6.521739130434782,
+  "passes": true
+ },
+ "B5201_below_median": {
+  "erap1": {
+   "pct": 29.347826086956523,
+   "passes": true
+  },
+  "erap2": {
+   "pct": 43.47826086956522,
+   "passes": true
+  }
+ },
+ "verdict": "FAIL"
+}

@@ -1,0 +1,11 @@
+# Raw external MS exports downloaded by scripts/00_download_data.py
+data/external/
+
+# Python and R caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.Rhistory
+.RData
+.Rproj.user/
+*.DS_Store

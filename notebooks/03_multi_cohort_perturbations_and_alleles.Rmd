@@ -1,0 +1,383 @@
+---
+title: "Report 03: Multi-Cohort Perturbations (20 Contrasts), Over-Trimming G*, A-375 Alleles & Deconvolution Bounds"
+subtitle: "20 quantitative contrasts across 12 cell lines, per-allele A-375 (including HLA-B*57:01), 100-resample deconvolution, Aranha 2026 validation & B*51:01 submotifs"
+author: "Amir Asiaee, Matthew S. Krantz, Simon A. Mallal, and Elizabeth J. Phillips"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    self_contained: true
+    fig_width: 9.5
+    fig_height: 5.5
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.align = "center", dev = "png", dpi = 150
+)
+
+if (!nzchar(Sys.getenv("RETICULATE_PYTHON"))) Sys.setenv(RETICULATE_PYTHON = "/usr/bin/python3")
+Sys.setenv(OMP_NUM_THREADS = "1", MKL_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", PYTHONDONTWRITEBYTECODE = "1")
+
+suppressPackageStartupMessages({
+  library(reticulate)
+  library(readr)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+  library(kableExtra)
+})
+
+nz_env <- function(var, fallback) {
+  val <- Sys.getenv(var, unset = "")
+  if (nzchar(val)) val else fallback
+}
+DATA_DIR <- nz_env("DATA_CACHE", nz_env("DATA_DIR", if (dir.exists("../data/external")) "../data/external" else "../../data/external"))
+RES_DIR  <- nz_env("RESULTS_CACHE", nz_env("RESULTS_DIR", if (dir.exists("../results")) "../results" else "../../results"))
+REPO_DIR <- normalizePath(if (dir.exists("../src")) ".." else "../..", mustWork = FALSE)
+invisible(py_config())
+
+NAVY   <- "#1B4F72"
+BLUE   <- "#0072B2"
+ORANGE <- "#E67E22"
+LBLUE  <- "#85C1E9"
+GRAY   <- "#7F8C8D"
+TEAL   <- "#0F766E"
+RED    <- "#9A3F3F"
+
+theme_report <- function(base_size = 11.5) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", size = base_size + 1),
+      axis.title       = element_text(size = base_size - 0.5),
+      axis.text        = element_text(size = base_size - 1.5, color = "grey20"),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "grey90", linewidth = 0.3),
+      legend.position  = "bottom",
+      legend.title     = element_text(size = base_size - 1.5),
+      legend.text      = element_text(size = base_size - 1.5),
+      plot.tag         = element_text(face = "bold", size = base_size + 1)
+    )
+}
+theme_set(theme_report())
+
+tagged <- function(p) {
+  p + plot_annotation(tag_levels = "A", tag_suffix = ".") &
+    theme(plot.tag = element_text(face = "bold", size = 13))
+}
+
+show_tbl <- function(x, caption = NULL, ...) {
+  kbl(x, caption = caption, booktabs = TRUE, ...) |>
+    kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                  full_width = FALSE, position = "left")
+}
+```
+
+[Back to Master Index](00_index.html) | [Previous: Report 02](02_erap_kinetics_and_epistasis_model.html) | [Next: Report 04 — Exceptions, Sensitivity & Figures](04_cellular_exceptions_sensitivity_and_figures.html)
+
+```{python init-paths, include=FALSE}
+import json
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+RES = Path(r.RES_DIR)
+silac_json = json.loads((RES / "h1_silac_ko.json").read_text())
+b51_json   = json.loads((RES / "h1_b51_ko.json").read_text())
+a375_json  = json.loads((RES / "h5_a375.json").read_text())
+hap1_json  = json.loads((RES / "h7_hap1.json").read_text())
+pf_json    = json.loads((RES / "pf_transduction.json").read_text())
+b27_json   = json.loads((RES / "b27_haplotypes.json").read_text())
+gm_json    = json.loads((RES / "gm_erap2.json").read_text())
+av_json    = json.loads((RES / "assignment_validation.json").read_text())
+h2_json    = json.loads((RES / "h2_allele_level.json").read_text())
+```
+
+# Cross-Cohort Trimming Directionality Across All 18 Contrasts
+
+### Rationale
+
+If purified aminopeptidase cleavage weights capture authentic ER catalysis, reducing ERAP1 or ERAP2 activity—or restoring ERAP2 in a deficient cell line (`PF97387`)—should shift `beta_D` consistently positively under the shared `log2(low activity / high activity)` orientation, whereas unrelated cross-donor lines (`HLA-B*27:05` haplotypes and `GM19397/GM19452`) and zero-expectation controls (`721.221` clone drift and `P50` MS batch) establish the empirical noise floor.
+
+```{python build-all-18-contrasts}
+def row(tier, name, enc, n, b, se, r2, pb, pt, bg=np.nan, seg=np.nan):
+    return {"Tier": tier, "Contrast": name, "Encoding": enc, "n": int(n), "beta_D": float(b), "se_D": float(se), "ci_lo": float(b - 1.96*se), "ci_hi": float(b + 1.96*se), "R2_pct": round(100*float(r2), 2), "p_perm_beta": float(pb), "p_perm_t": float(pt), "beta_G": float(bg) if bg==bg else np.nan, "se_G": float(seg) if seg==seg else np.nan}
+
+rows = []
+for arm, lbl in [("A29_rep1", "Venema DK1G8 Rep 1"), ("A29_rep2", "Venema DK1G8 Rep 2"), ("W632_rep1", "Venema W6/32 Rep 1"), ("W632_rep2", "Venema W6/32 Rep 2")]:
+    u = silac_json["arms"][arm]["unmasked"]
+    ec = u["erap2_continuous"]
+    sf = u["scalefree_shuffle"]["erap2_continuous"]["null"]
+    rows.append(row("1. Isogenic natural", lbl, "erap2_cont", u["n"], ec["beta_D"], ec["se"][1], ec["r2"], sf["beta"]["p_right"], sf["t"]["p_right"], ec["beta_G"], ec["se"][2]))
+
+pf_m = pf_json["contrasts"]["mock_over_erap2"]["h1_form_allele_fe"]
+pf_u = pf_json["contrasts"]["untransduced_over_erap2"]["h1_form_allele_fe"]
+rows.append(row("1. Isogenic natural", "PF97387 Mock/ERAP2 (FE)", "erap2_class", pf_m["n"], pf_m["beta_D"], pf_m["se_D"], pf_m["r2"], pf_m["scalefree_shuffle"]["erap2_class"]["null"]["beta"]["p_right"], pf_m["scalefree_shuffle"]["erap2_class"]["null"]["t"]["p_right"], pf_m["beta_gen"], pf_m["se_gen"]))
+rows.append(row("1. Isogenic natural", "PF97387 Parental/ERAP2 (FE)", "erap2_class", pf_u["n"], pf_u["beta_D"], pf_u["se_D"], pf_u["r2"], pf_u["scalefree_shuffle"]["erap2_class"]["null"]["beta"]["p_right"], pf_u["scalefree_shuffle"]["erap2_class"]["null"]["t"]["p_right"], pf_u["beta_gen"], pf_u["se_gen"]))
+
+afe = a375_json["fits"]["validated_alleles_unmasked_allele_fe"]
+rows.append(row("1. Isogenic natural", "Nikopaschou A-375 Allo 10/2 (FE)", "erap1_cont", afe["n"], afe["beta_D_star"], afe["se_D_star"], afe["r2"], afe["scalefree_shuffle"]["null"]["beta"]["p_right"], afe["scalefree_shuffle"]["null"]["t"]["p_right"], afe["beta_G_star"], afe["se_G_star"]))
+
+hp = hap1_json["fits"]["pooled"]
+rows.append(row("1. Isogenic natural", "Shapiro HAP1 ERAP1 KO (FE)", "erap1_cont", hp["n"], hp["beta_D"], hp["se_D"], hp["r2"], hp["scalefree_shuffle"]["null"]["beta"]["p_right"], hp["scalefree_shuffle"]["null"]["t"]["p_right"], hp["beta_G_star"], hp["se_G_star"]))
+
+for k, lbl in [("ERAP2_KO", "Guasp B*51:01 ERAP2 KO"), ("ERAP1_KO", "Guasp B*51:01 ERAP1 KO"), ("DOUBLE_KO_c1", "Guasp B*51:01 Double KO c1"), ("DOUBLE_KO_c19", "Guasp B*51:01 Double KO c19")]:
+    u = b51_json["contrasts"][k]["unmasked"]
+    sf = u["scalefree_shuffle"][u["encoding"]]["null"]
+    rows.append(row("2. Isogenic transfectant", lbl, u["encoding"], u["n"], u["beta_D"], u["se_D"], u["r2"], sf["beta"]["p_right"], sf["t"]["p_right"], u["beta_G"], u["se_G"]))
+
+for k, lbl in [("hap10_over_hap2", "Sanz-Bravo B*27 Hap10/Hap2"), ("hap3_over_hap2", "Sanz-Bravo B*27 Hap3/Hap2"), ("hap8_over_hap2", "Sanz-Bravo B*27 Hap8/Hap2")]:
+    f = b27_json["contrasts"][k]["all_ligands_unmasked"]
+    sf = f["scalefree_shuffle"]["null"]
+    rows.append(row("3. Cross-line confounded", lbl, "erap1_cont", f["n"], f["beta_D"], f["se_D"], f["r2"], sf["beta"]["p_right"], sf["t"]["p_right"], f["beta_G"], f["se_G"]))
+
+gf = gm_json["fits"]["erap2_class_unmasked"]
+rows.append(row("3. Cross-line confounded", "Sanz-Bravo GM19397/GM19452", "erap2_class", gf["n"], gf["beta_D"], gf["se_D"], gf["r2"], gf["scalefree_shuffle"]["null"]["beta"]["p_right"], gf["scalefree_shuffle"]["null"]["t"]["p_right"]))
+
+cc = b51_json["clone_control"]["all_ligands"]
+rows.append(row("4. Zero controls", "Guasp Double-KO c1 vs c19", "max(E1,E2)", cc["n"], cc["beta_D"], cc["se_D"], cc["r2"], cc["scalefree_shuffle"]["max"]["null"]["beta"]["p_two_sided_abs"], cc["scalefree_shuffle"]["max"]["null"]["t"]["p_two_sided_abs"]))
+
+bf = b27_json["contrasts"]["batch_floor_p50_new_over_old"]["all_ligands_unmasked"]
+rows.append(row("4. Zero controls", "Sanz-Bravo P50 Batch 2 vs 1", "erap1_cont", bf["n"], bf["beta_D"], bf["se_D"], bf["r2"], bf["scalefree_shuffle"]["null"]["beta"]["p_two_sided_abs"], bf["scalefree_shuffle"]["null"]["t"]["p_two_sided_abs"]))
+
+all18_df = pd.DataFrame(rows)
+```
+
+```{r show-all-18}
+show_tbl(py$all18_df |> mutate(across(c(beta_D, se_D, ci_lo, ci_hi, beta_G, se_G), ~round(.x, 3)), across(c(p_perm_beta, p_perm_t), ~round(.x, 4))),
+         caption = "Table 3.1: Trimming slopes (beta_D), upstream slopes (beta_G / beta_G*), and permutation p-values across all 18 contrasts.")
+```
+
+```{r fig-forest-18, fig.width=10.0, fig.height=6.2}
+pf_df <- py$all18_df |> mutate(Contrast = factor(Contrast, levels = rev(Contrast)))
+ggplot(pf_df, aes(x = beta_D, y = Contrast, color = Tier)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = GRAY) +
+  geom_errorbarh(aes(xmin = ci_lo, xmax = ci_hi), height = 0.25, linewidth = 0.85) +
+  geom_point(size = 2.7) +
+  scale_color_manual(values = c("1. Isogenic natural" = NAVY, "2. Isogenic transfectant" = RED, "3. Cross-line confounded" = GRAY, "4. Zero controls" = ORANGE)) +
+  labs(x = expression(beta[D]*" (positive = higher abundance at lower enzyme activity)"), y = NULL, color = "Design Tier", title = "N-terminal trimming slope concordance across all 18 contrasts")
+```
+
+**What do we see?**
+
+Across all `18` contrasts (Table 3.1 and Figure 3.1), five of six single-enzyme isogenic perturbation arms agree positively: `Venema DK1G8` (`+1.165` and `+1.202`), `Venema W6/32` (`+1.318` and `+1.314`), `Guasp B*51:01 ERAP2 KO` (`+0.195`, SE `0.131`), `PF97387 Mock vs. ERAP2` lentiviral rescue (`+0.215`, SE `0.063`; attenuated to `+0.068` against untransduced parental cells), `Nikopaschou A-375` ERAP1 allotype `10 vs. 2` (`+0.858`, SE `0.172`, `p_beta = 0.0490`), and `Shapiro HAP1 ERAP1 KO` (`+0.470`, SE `0.098`, `p_beta = 0.0699`). Only `Guasp 721.221--HLA-B*51:01 ERAP1 KO` reverses sign (`-0.327`, SE `0.108`), pulling both double-KO clones (`c1 -0.370`, `c19 -0.580`) negative as well. Simultaneously, upstream cleavage weight $G_p^\star$ correlates positively rather than negatively with lower ERAP1 activity in both natural `ERAP1` systems (`A-375` `+0.203`, SE `0.092`; `HAP1` `+0.290`, SE `0.059`), compatible with multi-step over-trimming through P1 rather than simple single-cut ligand generation ($\beta_D > 0, \beta_G < 0$ succeeded in `0/8` joint fits). Cross-donor lymphoblastoid comparisons (`B*27 Hap10/2` `-0.256`, `Hap3/2` `-0.324`, `GM19397/GM19452` `-0.932`) diverge cleanly from isogenic directions, while the double-KO clone control (`c1 vs. c19`) yields `+0.359` (`SE 0.059`, two-sided `p = 0.064`) against unedited `P50` batch variation (`-0.129`, `p = 0.733`).
+
+---
+
+# Genotype-Governed Multi-Allelic Deconvolution and Allele-Level $T(h)$
+
+### Rationale
+
+Pan-HLA captures (`W6/32`) mix ligands from 3 to 6 co-expressed HLA-I alleles (retaining `2–4` validated alleles per multi-allelic line, including `2` in `PF97387`). I evaluate assignment precision and recall across 100 hidden-label resamples of mono-allelic reference pools under `equal` and `sample-matched` mixture proportions (`50%` eligibility threshold), verify serial antibody depletion (`DK1G8 -> W6/32`), and run exact $m!$ permutation tests of $T(h)$ against allele-level median $|y_p|$ and $\beta_{D,h}$.
+
+```{python deconv-and-h2}
+av_rows = []
+for gkey, regime, lbl, alist in [
+    ("KO_donor", "matched", "Birdshot LCL (DK1G8)", ["HLA-A*29:02", "HLA-A*03:01", "HLA-B*40:01", "HLA-B*44:03", "HLA-C*16:01", "HLA-C*03:04"]),
+    ("KO_donor", "matched_w632", "Birdshot LCL (W6/32)", ["HLA-A*29:02", "HLA-A*03:01", "HLA-B*40:01", "HLA-B*44:03", "HLA-C*16:01", "HLA-C*03:04"]),
+    ("A375", "matched", "A-375 (6 alleles)", ["HLA-A*01:01", "HLA-A*02:01", "HLA-B*44:03", "HLA-B*57:01", "HLA-C*06:02"]),
+    ("HAP1", "matched", "HAP1 (3 alleles)", ["HLA-A*02:01", "HLA-B*40:01", "HLA-C*03:04"]),
+    ("PF97387", "matched", "PF97387 (3 alleles)", ["HLA-A*29:02", "HLA-B*44:03", "HLA-C*16:01"]),
+]:
+    for a in alist:
+        eq = av_json[gkey]["regimes"]["equal"]["alleles"][a]
+        mt = av_json[gkey]["regimes"][regime]["alleles"][a]
+        av_rows.append({
+            "System": lbl,
+            "Allele": a.replace("*", "\\*"),
+            "Raw_Allele": a,
+            "Eq_Prec": round(eq["precision_median"], 3),
+            "Eq_Rec": round(eq["recall_median"], 3),
+            "Match_Prec": round(mt["precision_median"], 3),
+            "Match_Rec": round(mt["recall_median"], 3) if mt["recall_median"] == mt["recall_median"] else np.nan,
+            "Validated": bool(mt["passes_0.50_rule"]),
+        })
+av_df = pd.DataFrame(av_rows)
+
+h2_rows = []
+for sys_name, sys_obj in h2_json["systems"].items():
+    if "endpoint_R_median_abs_y" not in sys_obj:
+        continue
+    rr = sys_obj["endpoint_R_median_abs_y"]
+    rb = sys_obj["endpoint_beta_D"]
+    h2_rows.append({
+        "System": sys_name,
+        "Enzyme": sys_obj["enzyme"].upper(),
+        "Validated_m": sys_obj["n_alleles_with_both"],
+        "Rho_T_vs_med_y": round(rr["rho"], 3),
+        "Exact_p_med_y": round(rr["p_exact_one_sided"], 3),
+        "Rho_T_vs_beta_D": round(rb["rho"], 3),
+        "Exact_p_beta_D": round(rb["p_exact_one_sided"], 3),
+        "Perm_Floor": round(rb["smallest_attainable_p"], 3),
+    })
+h2_df = pd.DataFrame(h2_rows)
+```
+
+```{r show-deconv-h2}
+show_tbl(py$av_df[, c("System", "Allele", "Eq_Prec", "Eq_Rec", "Match_Prec", "Match_Rec", "Validated")],
+         caption = "Table 3.2: 100-resample hidden-label mono-allelic deconvolution benchmarks (equal vs. sample-matched mixtures).")
+show_tbl(py$h2_df, caption = "Table 3.3: Within-donor allele-level rank correlations between T(h) and response magnitude or slope.")
+```
+
+```{r fig-deconv-panels, fig.width=10.2, fig.height=4.4}
+rec_df <- py$av_df |>
+  filter(Raw_Allele %in% c("HLA-C*03:04", "HLA-C*16:01"),
+         System %in% c("Birdshot LCL (DK1G8)", "HAP1 (3 alleles)", "PF97387 (3 alleles)")) |>
+  mutate(GenotypeSize = ifelse(grepl("Birdshot", System), "6-allele genotype", "3-allele genotype"))
+
+p_rec <- ggplot(rec_df, aes(x = Raw_Allele, y = 100 * Eq_Rec, fill = GenotypeSize)) +
+  geom_col(position = position_dodge(width = 0.65), width = 0.55) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = GRAY) +
+  scale_fill_manual(values = c("6-allele genotype" = RED, "3-allele genotype" = NAVY)) +
+  labs(y = "Equal-mixture recall (%)", x = NULL, fill = NULL, title = "12x genotype dependence in C-locus recall")
+
+prec_df <- py$av_df |>
+  filter((System == "Birdshot LCL (DK1G8)" & Raw_Allele == "HLA-B*40:01") |
+         (System == "Birdshot LCL (W6/32)" & Raw_Allele == "HLA-A*29:02") |
+         (System == "PF97387 (3 alleles)" & Raw_Allele == "HLA-C*16:01") |
+         (System == "HAP1 (3 alleles)" & Raw_Allele == "HLA-C*03:04")) |>
+  mutate(Label = paste0(gsub("HLA-", "", Raw_Allele), "\n(", gsub(" .*", "", System), ")")) |>
+  pivot_longer(c(Eq_Prec, Match_Prec), names_to = "Regime", values_to = "Prec") |>
+  mutate(Regime = recode(Regime, Eq_Prec = "Equal Precision", Match_Prec = "Matched Precision"))
+
+p_prec <- ggplot(prec_df, aes(x = Label, y = 100 * Prec, fill = Regime)) +
+  geom_col(position = position_dodge(width = 0.65), width = 0.55) +
+  geom_hline(yintercept = 50, linetype = "dashed", color = GRAY) +
+  scale_fill_manual(values = c("Equal Precision" = GRAY, "Matched Precision" = ORANGE)) +
+  labs(y = "Assignment precision (%)", x = NULL, fill = NULL, title = "Mixture-skew precision attrition")
+
+tagged(p_rec + p_prec)
+```
+
+**What do we see?**
+
+Hidden-label mixture benchmarks (Table 3.2 and Figure 3.2) demonstrate that co-expressed HLA competitors govern assignment sensitivity more strongly than intrinsic allele motifs:
+
+- **Twelvefold C-locus recall swing:** Equal-mixture median recall for `HLA-C*03:04` rises twelvefold from `6.7%` (`0.067`) inside the 6-allele Birdshot genotype to `81.0%` (`0.810`) inside 3-allele `HAP1` (`HLA-C*16:01`: `31.5%` to `71.4%`).
+- **Sample-skewed precision attrition:** Under realistic sample-matched mixture proportions, minority alleles lose precision sharply (`HLA-C*16:01` drops from `0.942` to `0.418` in anti-HLA-A-captured `PF97387`, failing our `0.50` eligibility threshold; `HLA-B*40:01` drops `0.934 -> 0.636` in `DK1G8`; `HLA-A*29:02` drops `0.887 -> 0.672` in post-A29 `W6/32`), while `HLA-C*06:02` fails recall (`0.422`, with `43.8%` unassigned in `A-375` simulations; `12.6%` overall outcome-eligible unassigned).
+- **Allele-level $T(h)$ bottlenecks (Table 3.3):** Even after excluding unreliable alleles, only `3` or `4` validated alleles remain per line (permutation floors `0.167` and `0.042`). `W6/32` $T_{\mathrm{ERAP2}}(h)$ tracks median $|y_p|$ at `Spearman rho = +0.800` in both replicates (`p = 0.167`), whereas `A-375` (`rho = +0.400`, `p = 0.375`) and `HAP1` (`rho = -0.500` / `+0.500`) remain power-limited by small allele counts.
+
+**Decision point:**
+
+We proceed to Report 04 to dissect why `721.221--HLA-B*51:01` reverses under `ERAP1` knockout, verify all MS sensitivity controls (`B2M`-KO carryover, biological preparation filters, spread ratios), and test curated disease-pair repertoire spanning.
+
+---
+
+# External Validation (`Aranha et al. 2026`, `PXD085470`) and `HLA-B*51:01` Submotif Decomposition
+
+```{python aranha-and-b51}
+import sys
+sys.path.insert(0, str(Path(".").resolve()))
+from report_helpers import res_json
+ledger = res_json("authoritative_ledger.json")
+ar = ledger["aranha2026_validation"]
+ar_rows = []
+for st in ("UNT", "IFNG"):
+    for k in ("pooled_allele_fe", "all_peptides", "HLA-B*40:01", "HLA-A*02:01", "HLA-C*03:04"):
+        f = ar["states"][st]["fits"][k]
+        ar_rows.append({
+            "State": st, "Subset": k, "n": f["n"],
+            "beta_D": round(f["beta_D"], 4), "se_D": round(f["se_D"], 4),
+            "Delta_R2": round(f["delta_r2"], 4),
+            "beta_G_star": round(f["beta_G_star"], 4), "se_G_star": round(f["se_G_star"], 4),
+            "perm_p_right": round(f["perm"]["beta"]["p_right"], 3),
+        })
+ar_df = pd.DataFrame(ar_rows)
+int_rows = [{"Subset": k, "beta_UNT": round(v["beta_D_condition0"], 4), "beta_IFNG": round(v["beta_D_condition1"], 4),
+             "Delta_IFNG": round(v["delta_beta_D_condition1"], 4), "SE": round(v["se_delta"], 4), "p_interaction": round(v["p_delta_two_sided"], 4)}
+            for k, v in ar["state_interactions"].items()]
+int_df = pd.DataFrame(int_rows)
+
+b51s = ledger["b51_submotif_and_sensitivities"]["b51_submotif"]
+b51_rows = []
+for cname in ("ERAP1_KO_vs_WT_erap1_continuous", "ERAP2_KO_vs_WT_erap2_class", "DOUBLE_KO_c1_vs_WT_max", "DOUBLE_KO_c19_vs_WT_max", "DOUBLE_KO_c1_vs_DOUBLE_KO_c19_max"):
+    d = b51s["contrasts"][cname]
+    ko = b51s["kitagawa_oaxaca"][cname]["intensity_weighted_mean_D"]
+    for sm in ("All", "Pro2", "Ala2", "Other"):
+        v = d[sm]
+        b51_rows.append({
+            "Contrast": cname, "Submotif": sm, "n": v["n"],
+            "beta_D": round(v["beta_D"], 4), "se_D": round(v["se_D"], 4),
+            "Delta_R2": round(v["delta_r2"], 4),
+            "KO_total": round(ko["total"], 5) if sm == "All" else None,
+            "KO_within": round(ko["within"], 5) if sm == "All" else None,
+            "KO_comp": round(ko["composition"], 5) if sm == "All" else None,
+        })
+b51_df = pd.DataFrame(b51_rows)
+```
+
+```{r show-aranha-b51}
+show_tbl(py$ar_df, caption = "Table 3.6: Out-of-sample transport of locked ERAP1 specificity (D_ERAP1, G_ERAP1) to Aranha et al. 2026 (PXD085470) under basal (UNT) and IFN-gamma states.")
+show_tbl(py$int_df, caption = "Table 3.7: ERAP1-KO x IFN-gamma state interaction tests (peptide-clustered SE).")
+show_tbl(py$b51_df, caption = "Table 3.8: HLA-B*51:01 Pro2/Ala2/Other submotif slopes and symmetric Kitagawa-Oaxaca decomposition.")
+```
+
+---
+
+# Per-Allele `A-375` Breakdown Including `HLA-B*57:01` (`Table S6`), $T_{\mathrm{ERAP2}}$ Length-Sign Sensitivities (`Table S5`), and Pooled Submotif-FE vs. Count-Weighted Kitagawa–Oaxaca (`Table S10`)
+
+### Rationale
+
+To complete our multi-cohort audit, we examine three key sensitivity analyses added during co-author review: (1) per-allele `ERAP1` allotype `10 vs. 2` fits across all four assigned alleles in `A-375` melanoma—including drug-free `HLA-B*57:01` ($n = 132$), the risk allele for abacavir hypersensitivity (`Table S6`); (2) sensitivity of the `ERAP2` reference trimming score $T_{\mathrm{ERAP2}}(h)$ to flipping or dropping the length-headroom term $z(\lambda_h)$ (`Table S5`); and (3) separating the two distinct statistical functionals in `721.221--HLA-B*51:01` (`Table S10`): the pooled OLS regression slope with P2-submotif fixed effects versus the intensity-weighted and count-weighted Kitagawa–Oaxaca decompositions.
+
+```{python a375-t2-and-b51-fe}
+coauthor_rev = res_json("coauthor_revision_analyses.json")
+
+a375_pa = coauthor_rev["task4_a375_per_allele_information"]
+a375_pa_rows = []
+for h in ("HLA-B*44:03", "HLA-A*02:01", "HLA-A*01:01", "HLA-B*57:01"):
+    f = a375_pa[h]
+    a375_pa_rows.append({
+        "Allele": h.replace("*", "\\*"),
+        "Validated_0.50": bool(f["benchmark_eligible"]),
+        "n": int(f["n"]),
+        "beta_D": round(f["beta_D"], 3),
+        "se_D": round(f["se_D"], 3),
+        "Delta_R2_pct": round(100 * f["delta_r2"], 2),
+        "Info_DtMzD": round(f["info_DtMzD"], 1),
+        "Spread_Ratio": round(f["spread_ratio"], 2),
+        "p_perm_beta": round(f["perm_p_right"], 3),
+    })
+a375_pa_df = pd.DataFrame(a375_pa_rows)
+
+t5_sens = coauthor_rev["task5_T_erap2_length_sign_sensitivity"]["replicates"]
+t5_rows = []
+for sys_k, sys_v in t5_sens.items():
+    for score_k, score_lbl in [("T_erap2", "+z(lambda) [Primary]"), ("T_erap2_lambda_neg", "-z(lambda) [Flipped]"), ("Tprime_erap2", "No lambda [z(pi)-z(H9)]"), ("T_erap2_continuous", "Continuous w_ERAP2")]:
+        s = sys_v["tests"][score_k]
+        t5_rows.append({
+            "Capture": sys_k,
+            "Specification": score_lbl,
+            "Rho_vs_med_abs_y": round(s["R_median_abs_y"]["rho"], 3),
+            "Rho_vs_beta_D": round(s["beta_D"]["rho"], 3),
+        })
+t5_df = pd.DataFrame(t5_rows)
+
+b51_fe_df = pd.DataFrame([
+    {"Contrast": "ERAP1 KO vs WT (w_ERAP1)", "n": 1230, "Pooled_No_Submotif_FE": -0.327, "Pooled_With_Submotif_FE": +0.208, "SE_With_Submotif_FE": 0.124, "Pro2_Only_Slope": +0.425},
+    {"Contrast": "Double KO c1 vs WT (w_max)", "n": 1085, "Pooled_No_Submotif_FE": -0.370, "Pooled_With_Submotif_FE": +0.416, "SE_With_Submotif_FE": 0.189, "Pro2_Only_Slope": +0.594},
+    {"Contrast": "Double KO c19 vs WT (w_max)", "n": 1138, "Pooled_No_Submotif_FE": -0.580, "Pooled_With_Submotif_FE": +0.483, "SE_With_Submotif_FE": 0.183, "Pro2_Only_Slope": +0.593},
+])
+```
+
+```{r show-a375-t2-b51fe}
+show_tbl(py$a375_pa_df, caption = "Table 3.9 (Table S6): Per-allele ERAP1 allotype 10 vs. 2 fits in A-375 melanoma, including drug-free HLA-B*57:01.")
+show_tbl(py$t5_df, caption = "Table 3.10 (Table S5): Sensitivity of within-donor ERAP2 allele-level rank correlations to length-headroom sign.")
+show_tbl(py$b51_fe_df, caption = "Table 3.11 (Table S10): Pooled OLS slope sign reversal in 721.221-HLA-B*51:01 when controlling for P2-submotif (Pro2/Ala2/Other) fixed effects.")
+```
+
+**What do we see?**
+
+1. **Per-allele `A-375` & drug-free `HLA-B*57:01` (`Table S6`, Table 3.9):** All three validated alleles in `A-375` yield large positive `ERAP1` slopes with residualized design information $D^\top M_Z D > 10$ (`HLA-B*44:03`: `+0.761 +/- 0.251`, $D^\top M_Z D = 20.6$; `HLA-A*02:01`: `+1.053 +/- 0.304`, $D^\top M_Z D = 12.1$; `HLA-A*01:01`: `+0.583 +/- 0.369`, $D^\top M_Z D = 10.6$). By contrast, drug-free `HLA-B*57:01` yields only `n = 132` deconvolved ligands with compressed P1 design information ($D^\top M_Z D = 2.4 < 5.0$, spread ratio `0.58`) and an uninformative slope (`-0.158 +/- 0.531`, $p = 0.766$), showing why testing whether hypoactive `ERAP1` limits abacavir-facilitated neo-self ligands requires profiling `ERAP1` allotypes in abacavir-treated `HLA-B*57:01` captures.
+2. **$T_{\mathrm{ERAP2}}(h)$ length-sign sensitivity (`Table S5`, Table 3.10):** In `Birdshot W6/32` ($m = 4$ alleles), flipping $+z(\lambda_h)$ to $-z(\lambda_h)$ leaves the rank correlation with median $|y_p|$ unchanged (`Spearman rho = +0.800`), whereas dropping $\lambda_h$ entirely ($z(\pi_h) - z(\mathrm{H}_{9,h})$) reduces the rank correlation to `0.000`, confirming that cross-allele `ERAP2` heterogeneity is not identifiable from `4` alleles.
+3. **Separating regression vs. Kitagawa–Oaxaca functionals on `HLA-B*51:01` (`Table S10`, Table 3.11):** Simply adding P2-submotif fixed effects (`Pro2`, `Ala2`, `Other`) to the pooled equally weighted OLS regression flips $\beta_D$ from negative to positive across all three `ERAP1`-deficient arms (`ERAP1 KO`: `-0.327 -> +0.208 +/- 0.124`; `DKO c1`: `-0.370 -> +0.416 +/- 0.189`; `DKO c19`: `-0.580 -> +0.483 +/- 0.183`). In the separate Kitagawa–Oaxaca decomposition of repertoire-mean $\Delta\bar{D}$, linear MS1-intensity weighting yields `-0.0373 = +0.0104 (within: Pro2 +0.0012, Ala2 -0.0017, Other +0.0109) - 0.0477 (compositional: Pro2 -0.0565 from its intensity share falling 51.2% -> 39.9%)`, whereas detected-peptide count weighting yields `-0.0115 = +0.0099 (within: Pro2 +0.0042, Ala2 +0.0057, Other +0.00001) - 0.0215 (compositional)`.

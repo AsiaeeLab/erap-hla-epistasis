@@ -1,0 +1,37 @@
+# Per-residue N-terminal trimming weights for human ERAP1 and ERAP2.
+# w_erap1: initial rate of removal of residue X from X-SIINFEKL by purified recombinant human
+#          ERAP1 (100 uM peptide, 3.5 ug/ml enzyme, 37 C), divided by the Leu rate of
+#          133.3 pmol/min (Hearn et al., J. Immunol. 2009; PMID 19828632, Figure 1B).
+# w_erap2: rate on X-ACC single-residue fluorogenic substrates below K_M (proportional to
+#          k_cat/K_M), divided by the Arg-ACC rate (Zervoudi et al., PNAS 2011; PMID 21314638,
+#          Figure 1A). 0.005 is the assay resolution limit (~200-fold gap vs. Arg-ACC).
+# v_cterm: rate of removal of the N-terminal residue from RYWANATRS-X by purified ERAP1,
+#          normalized to Ile (Chang et al., PNAS 2005; PMID 16286653, Figure 3). Cys was
+#          not assayed and is set to the median of the 19 measured values (0.490).
+# class_erap1 / class_erap2: prespecified three-bin groupings. ERAP1 thresholds are
+#          favorable >= 0.25 and refractory <= 0.07; ERAP2 classes follow substrate cleavage rank.
+# basis: measured = directly assayed in the cited study; imputed = derived as noted.
+#
+# ERAP1: 16 of 20 residues measured on intact 9-mer peptide X-SIINFEKL; A, C, F, Q imputed.
+# ERAP2: 19 of 20 residues assayed on single-residue X-ACC coumarin; C imputed.
+residue	w_erap1	basis_erap1	class_erap1	w_erap2	basis_erap2	class_erap2	v_cterm	basis_cterm	note
+L	1.000	measured	favorable	0.028	measured	neutral	0.880	measured	ERAP1 reference residue, 133.3 pmol/min
+M	0.615	measured	favorable	0.064	measured	neutral	0.780	measured	
+F	0.500	imputed	favorable	0.005	measured_floor	refractory	0.720	measured	ERAP1 value = (F/M ratio 0.81 from Evnouchidou et al., J. Immunol. 2008 Fig 2) x (M = 0.615)
+A	0.500	imputed	favorable	0.005	measured_floor	refractory	0.790	measured	ERAP1 value = (A/M ratio 0.81 from Evnouchidou et al., J. Immunol. 2008 Fig 2) x (M = 0.615)
+I	0.327	measured	favorable	0.005	measured_floor	refractory	1.000	measured	
+Y	0.327	measured	favorable	0.012	measured	refractory	0.730	measured	ERAP2 value at the figure resolution limit
+W	0.244	measured	neutral	0.005	measured_floor	refractory	0.620	measured	
+K	0.210	measured	neutral	0.156	measured	favorable	0.020	measured	
+S	0.166	measured	neutral	0.005	measured_floor	refractory	0.560	measured	
+V	0.146	measured	neutral	0.005	measured_floor	refractory	0.880	measured	
+H	0.132	measured	neutral	0.015	measured	refractory	0.080	measured	ERAP2 value at the figure resolution limit
+R	0.093	measured	neutral	1.000	measured	favorable	0.040	measured	ERAP2 reference residue
+T	0.093	measured	neutral	0.005	measured_floor	refractory	0.490	measured	
+N	0.078	measured	neutral	0.005	measured_floor	refractory	0.320	measured	
+G	0.068	measured	refractory	0.005	measured_floor	refractory	0.260	measured	
+P	0.064	measured	refractory	0.005	measured_floor	refractory	0.420	measured	not zero on intact peptide, though Pro-ACC is unhydrolyzed
+E	0.064	measured	refractory	0.005	measured_floor	refractory	0.480	measured	
+D	0.029	measured	refractory	0.005	measured_floor	refractory	0.290	measured	lowest ERAP1 value of the 16 measured
+C	0.750	imputed	favorable	0.005	imputed	refractory	0.490	imputed	no enzyme measurement in source; ERAP1 value from cell-surface assay (MFI 1167/1550)
+Q	0.160	imputed	neutral	0.015	measured	refractory	0.490	measured	ERAP1 value from cell-surface assay (MFI 242/1550)
