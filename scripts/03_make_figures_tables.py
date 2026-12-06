@@ -7,6 +7,7 @@ import argparse
 import csv
 import gzip
 import json
+import shutil
 import sys
 from collections import Counter
 from pathlib import Path
@@ -17,7 +18,8 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import MaxNLocator
+from matplotlib.patches import Rectangle, Patch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,112 +27,140 @@ import fig_artwork as art  # noqa: E402
 from config import DEFAULT_WEIGHTS, resolve_fig_dir, resolve_results_dir  # noqa: E402
 
 
+HEADER_COLOR = "#213C52"
+
+
+def panel_header(panel, letter, text="", text_x=115):
+    art.label(panel, 5, 955, f"{letter}.", size=11.0, bold=True, align="left", color=HEADER_COLOR)
+    if text:
+        art.label(panel, text_x, 955, text, size=8.4, align="left", bold=True, color=HEADER_COLOR)
+
+
+def shuffle_hist(ax, fit, bins, ylim, *, show_effect=True):
+    draws = fit["null"]["beta"]["draws"]
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    obs = fit["observed"]["beta"]
+    ax.axvspan(lo, hi, ymax=0.71, facecolor=art.BLUE, alpha=0.10, lw=0)
+    ax.hist(draws, bins=bins, color=art.BAR, edgecolor="white", linewidth=0.35, zorder=2)
+    ax.axvline(obs, color=art.RED, lw=2.0, ymax=0.71, zorder=3)
+    ax.set(xlim=(bins[0], bins[-1]), ylim=(0, ylim),
+           xlabel=r"Trimming slope $\beta_D$ under shuffled $w(\mathrm{P1})$", ylabel="Shuffles")
+    data_top = 0.71 * ylim
+    ticks = MaxNLocator(nbins=5, integer=True).tick_values(0, data_top)
+    ax.set_yticks(ticks[ticks <= data_top])
+    ax.spines["left"].set_bounds(0, data_top)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(length=3, width=0.6)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=art.GRID, lw=0.4)
+    ax.add_patch(Rectangle((0.02, 0.88), 0.04, 0.06, transform=ax.transAxes,
+                           facecolor=art.BLUE, alpha=0.10, lw=0))
+    ax.text(0.075, 0.91, "95% null", transform=ax.transAxes, va="center", fontsize=7.6, color=art.SLATE)
+    if show_effect:
+        value = rf"$\beta_D = {obs:+.3f}$" + "\n" + rf"$p = {fit['null']['beta']['p_right']:.3f}$"
+    else:
+        value = "Observed"
+    ax.text(0.98, 0.98, value, transform=ax.transAxes, ha="right", va="top",
+            color=art.RED, fontsize=7.6, linespacing=1.05)
+
+
+def replicate_panel(panel, letter, number, data, fit, bins, ymax):
+    panel_header(panel, letter, f"HLA-A29 IP, Rep. {number}", text_x=125)
+    art.label(panel, 975, 865, f"n = {data['n']:,}", align="right", size=7.8, color=art.SLATE)
+    ax = panel.inset_axes([0.19, 0.22, 0.77, 0.60])
+    shuffle_hist(ax, fit, bins, ymax)
+    ax.set_xlabel(r"Shuffled slope $\beta_D$", fontsize=8.6, labelpad=2)
+    ax.set_ylabel("Shuffles", fontsize=8.6, labelpad=2)
+    ax.tick_params(labelsize=7.8)
+
+
+def encoding_rows(primary, sensitivity):
+    purified = primary["erap2_continuous"]
+    basic = primary["erap2_rk_binary"]
+    cellular = sensitivity["sanzbravo_akmrq_binary"]
+    both = sensitivity["both_channels_continuous"]
+    p_purified = primary["scalefree_shuffle"]["erap2_continuous"]["null"]["beta"]["p_right"]
+    return [
+        (purified["beta_D"], purified["se"][purified["names"].index("D")], purified["r2"], f"{p_purified:.3f}"),
+        (basic["beta_D"], basic["se_D"], basic["r2"], f"{basic['exact_two_residue_p_right']:.3f}"),
+        (cellular["beta_D"], cellular["se_D"], cellular["r2"], f"{cellular['exact_5residue_p_right']:.4f}"),
+        (both["beta_D"], both["se_D"], both["r2"], f"{both['p_beta_right']:.3f}"),
+    ]
+
+
+def encoding_panel(panel, primary, sensitivities):
+    panel_header(panel, "C", "ERAP2 measures", text_x=98)
+    reps = [(art.BLUE, "o", 1), (art.TEAL, "s", -1)]
+    for i, (color, marker, _) in enumerate(reps):
+        x = 640 + 190 * i
+        panel.plot(x, 955, marker, ms=3.6, color=color)
+        art.label(panel, x + 22, 955, f"Rep. {i + 1}", size=7.3, align="left")
+    left, bottom, width, height = 0.36, 0.22, 0.31, 0.60
+    ax = panel.inset_axes([left, bottom, width, height])
+    ax.set_ylim(0, 4)
+    ax.set_xlim(0, 1.8)
+    ax.set_xticks([0, 0.5, 1, 1.5], labels=["0", "0.5", "1", "1.5"])
+    ax.set_yticks([])
+    ax.spines[["left", "right", "top"]].set_visible(False)
+    ax.tick_params(length=2.5, labelsize=7.4)
+    ax.set_xlabel(r"Slope $\beta_D$", labelpad=2, fontsize=8.4)
+    ax.grid(axis="x", color=art.GRID, lw=0.4)
+    art.label(panel, 8, 855, "Measure", size=7.4, color=art.SLATE, align="left", bold=True)
+    art.label(panel, 515, 855, "95% CI", size=7.4, color=art.SLATE, bold=True)
+    art.label(panel, 765, 855, r"$R^2$%", size=7.6, color=art.SLATE, bold=True)
+    art.label(panel, 925, 855, r"$p_{\beta}$", size=7.6, color=art.SLATE, bold=True)
+    labels = [
+        "X\u2013ACC " + r"$w(\mathrm{P1})$",
+        "Basic {R,K}",
+        "Cell. {A,K,M,R,Q}",
+        "Both-ch. X\u2013ACC",
+    ]
+    for i, text in enumerate(labels):
+        y = len(labels) - i - 0.5
+        art.label(panel, 8, 1000 * (bottom + height * y / 4), text, size=7.3, align="left")
+    for data, sensitivity, (color, marker, sign) in zip(primary, sensitivities, reps):
+        for i, (beta, se, r2, p_text) in enumerate(encoding_rows(data, sensitivity)):
+            y = len(labels) - i - 0.5 + sign * 0.19
+            ax.errorbar(beta, y, xerr=1.96 * se, fmt=marker, color=color, ms=3.4, lw=1.0, capsize=1.8)
+            y_panel = 1000 * (bottom + height * y / 4)
+            art.label(panel, 765, y_panel, f"{100 * r2:.1f}", color=color, size=7.2)
+            art.label(panel, 925, y_panel, p_text, color=color, size=7.2)
+    for boundary in range(1, 4):
+        y = 1000 * (bottom + height * boundary / 4)
+        art.stroke(panel, [(8, y), (990, y)], art.GRID, 0.4)
+        ax.axhline(boundary, color=art.GRID, lw=0.4)
+
+
+@plt.rc_context({"font.size": 10.2, "xtick.labelsize": 8.0, "ytick.labelsize": 8.0})
 def make_fig1(results_dir: Path, fig_dir: Path) -> None:
     silac = art.load_json(results_dir, "h1_silac_ko.json")
-    sens = art.load_json(results_dir, "sensitivity_checks.json")
+    ags = art.load_json(results_dir, "sensitivity_checks.json")
     arms = ["A29_rep1", "A29_rep2"]
     primary = [silac["arms"][arm]["unmasked"] for arm in arms]
     fits = [data["scalefree_shuffle"]["erap2_continuous"] for data in primary]
-    sensitivities = [sens["silac_dk1g8"][arm] for arm in arms]
+    sensitivities = [ags["silac_dk1g8"][arm] for arm in arms]
     draws = [fit["null"]["beta"]["draws"] for fit in fits]
     bins = np.linspace(np.floor(np.min(draws) * 2) / 2, np.ceil(np.max(draws) * 2) / 2, 35)
-    ymax = max(np.histogram(values, bins)[0].max() for values in draws) / 0.72
+    ymax = max(np.histogram(values, bins)[0].max() for values in draws) / 0.71
 
-    fig = plt.figure(figsize=(8.0, 5.5), dpi=300)
-    grid = fig.add_gridspec(2, 2, left=0.035, right=0.98, top=0.97, bottom=0.05, wspace=0.14, hspace=0.16)
-    panels = [fig.add_subplot(cell) for cell in grid]
-    for p in panels:
-        art.canvas(p)
+    # Figure 2: Single-row 3-panel ERAP2 permutation nulls (A, B) and measures (C)
+    fig = plt.figure(figsize=(6.5, 2.15), dpi=300)
+    grid = fig.add_gridspec(
+        1, 3,
+        width_ratios=[1.0, 1.0, 1.18],
+        left=0.015, right=0.985, top=0.98, bottom=0.14,
+        wspace=0.10,
+    )
 
-    def panel_header(p, letter, text=""):
-        art.label(p, 5, 960, f"{letter}.", size=12, bold=True, align="left", color=art.BLUE)
-        if text:
-            art.label(p, 112, 960, text, size=8.5, align="left", bold=True)
+    for i, letter in enumerate("AB"):
+        ax_ab = fig.add_subplot(grid[0, i])
+        art.canvas(ax_ab)
+        replicate_panel(ax_ab, letter, i + 1, primary[i], fits[i], bins, ymax)
 
-    panel_header(panels[0], "A", "ER trimming and HLA-I capture")
-    scene = panels[0].inset_axes([0, 0.19, 1, 0.72])
-    art.canvas(scene)
-    art.membrane(scene, 79)
-    art.tap(scene, 79)
-    art.enzyme(scene, 315, 653, 0.85)
-    art.precursor(scene, [(70, 160), (74, 233), (79, 304), (84, 371), (96, 433), (119, 487), (151, 541), (187, 582), (227, 619), (272, 648)], radius=9)
-    art.arrow(scene, (247, 649), (196, 748), color=art.ORANGE, bend=-0.25)
-    art.bead(scene, 183, 771, 11, art.ORANGE, "#864119")
-    art.label(scene, 142, 780, "P1", size=7.5, color=art.ORANGE)
-    art.label(scene, 11, 942, "ER lumen", size=8, align="left", color=art.SLATE)
-    art.label(scene, 315, 946, "ERAP1/2", bold=True, color=art.BLUE)
-    art.label(scene, 321, 407, r"Rate $w(\mathrm{P1})$", size=7)
-    art.label(scene, 4, 66, "Precursor", color=art.SLATE, size=7.2, align="left")
-    art.label(scene, 144, 163, "TAP", color=art.SLATE, bold=True, size=7.5, align="left")
-    art.stroke(scene, [(420, 658), (453, 658)], art.TEAL, 1.3)
-    art.arrow(scene, (453, 658), (542, 609), color=art.TEAL, bend=-0.10)
-    art.arrow(scene, (453, 658), (801, 650), color=art.TEAL, bend=-0.32)
-    for x, allele, motif, terminal in [(638, "HLA-A*29:02", "R/K-poor P1", "#738BA0"), (883, "HLA-A*03:01", "R/K-rich P1", art.ORANGE)]:
-        art.hla(scene, x, 515, 0.78, first=terminal)
-        art.label(scene, x, 946, allele, size=7.5, color=art.TEAL, bold=True)
-        art.label(scene, x, 854, motif, size=7.1)
-    art.stroke(scene, [(729, 518), (711, 545)], "#8EA9A5", 0.6)
-    art.label(scene, 742, 491, "P9", size=7, color=art.SLATE)
-    art.stroke(scene, [(581, 171), (581, 145), (941, 145), (941, 171)], "#8EA9A5", 0.65)
-    art.label(scene, 761, 68, "W6/32 pan-HLA capture", size=7.2, color=art.TEAL)
-    art.stroke(panels[0], [(8, 170), (982, 170)], art.GRID, 0.6)
-    art.label(panels[0], 8, 109, "6 MS cohorts", align="left", size=8, bold=True)
-    art.label(panels[0], 8, 44, "18 contrasts \u00b7 92 alleles", align="left", size=7.1)
-    art.arrow(panels[0], (456, 88), (563, 88), dashed=True, color=art.SLATE)
-    art.label(panels[0], 979, 88, f"{fits[0]['n_draws']:,} weight shuffles", align="right", size=8, bold=True)
+    ax_c = fig.add_subplot(grid[0, 2])
+    art.canvas(ax_c)
+    encoding_panel(ax_c, primary, sensitivities)
 
-    for i, letter in enumerate("BC"):
-        panel_header(panels[i + 1], letter, f"HLA-A29 IP, Rep. {i + 1}")
-        art.label(panels[i + 1], 972, 960, f"n = {primary[i]['n']:,}", align="right", size=8, color=art.SLATE)
-        ax = panels[i + 1].inset_axes([0.14, 0.2, 0.8, 0.65])
-        art.shuffle_hist(ax, fits[i], bins, ymax)
-
-    panel_header(panels[3], "D", "")
-    reps = [(art.BLUE, "o", 1), (art.TEAL, "s", -1)]
-    for i, (color, marker, _) in enumerate(reps):
-        x = 664 + 185 * i
-        panels[3].plot(x, 960, marker, ms=4, color=color)
-        art.label(panels[3], x + 27, 960, f"Rep. {i + 1}", size=7.2, align="left")
-    left, bottom, width, height = 0.39, 0.2, 0.32, 0.63
-    ax_d = panels[3].inset_axes([left, bottom, width, height])
-    ax_d.set_ylim(0, 4)
-    ax_d.set_xlim(0, 1.8)
-    ax_d.set_xticks([0, 0.5, 1, 1.5], labels=["0", "0.5", "1", "1.5"])
-    ax_d.set_yticks([])
-    ax_d.spines[["left", "right", "top"]].set_visible(False)
-    ax_d.tick_params(length=3)
-    ax_d.set_xlabel(r"Trimming slope $\beta_D$", labelpad=3, fontsize=8)
-    ax_d.grid(axis="x", color=art.GRID, lw=0.4)
-    art.label(panels[3], 14, 860, "ERAP2 measure", size=7.1, color=art.SLATE, align="left")
-    art.label(panels[3], 551, 860, "95% HC1 CI", size=7.1, color=art.SLATE)
-    art.label(panels[3], 789, 860, r"$R^2$ (%)", size=7.1, color=art.SLATE)
-    art.label(panels[3], 933, 860, r"$p$", size=7.5, color=art.SLATE)
-    labels = ["Purified X\u2013ACC\n" + r"$w(\mathrm{P1})$", "Basic residues\n{R,K}", "Sanz-Bravo cellular\n{A,K,M,R,Q}", "Both-channel\nX\u2013ACC"]
-    for i, text in enumerate(labels):
-        y = len(labels) - i - 0.5
-        art.label(panels[3], 14, 1000 * (bottom + height * y / 4), text, size=7.2, align="left")
-    for data, sensitivity, (color, marker, sign) in zip(primary, sensitivities, reps):
-        purified = data["erap2_continuous"]
-        basic = data["erap2_rk_binary"]
-        cellular = sensitivity["sanzbravo_akmrq_binary"]
-        both = sensitivity["both_channels_continuous"]
-        p_purified = data["scalefree_shuffle"]["erap2_continuous"]["null"]["beta"]["p_right"]
-        rows = [
-            (purified["beta_D"], purified["se"][purified["names"].index("D")], purified["r2"], f"{p_purified:.3f}"),
-            (basic["beta_D"], basic["se_D"], basic["r2"], f"{basic['exact_two_residue_p_right']:.3f}"),
-            (cellular["beta_D"], cellular["se_D"], cellular["r2"], f"{cellular['exact_5residue_p_right']:.5f}"),
-            (both["beta_D"], both["se_D"], both["r2"], f"{both['p_beta_right']:.3f}"),
-        ]
-        for i, (beta, se, r2, p_text) in enumerate(rows):
-            y = len(labels) - i - 0.5 + sign * 0.2
-            ax_d.errorbar(beta, y, xerr=1.96 * se, fmt=marker, color=color, ms=4, lw=1.1, capsize=2)
-            y_panel = 1000 * (bottom + height * y / 4)
-            art.label(panels[3], 789, y_panel, f"{100 * r2:.1f}", color=color, size=7)
-            art.label(panels[3], 933, y_panel, p_text, color=color, size=7)
-    for boundary in range(1, 4):
-        y = 1000 * (bottom + height * boundary / 4)
-        art.stroke(panels[3], [(14, y), (985, y)], art.GRID, 0.4)
-        ax_d.axhline(boundary, color=art.GRID, lw=0.4)
     art.export(fig, fig_dir, "fig1_shuffle")
 
 
@@ -202,7 +232,7 @@ def make_fig2_residues(results_dir: Path, fig_dir: Path) -> None:
     print("wrote fig2_residues.pdf")
 
 
-def make_fig3_direction(results_dir: Path, fig_dir: Path) -> None:
+def direction_groups(results_dir: Path):
     silac = art.load_json(results_dir, "h1_silac_ko.json")
     b51 = art.load_json(results_dir, "h1_b51_ko.json")
     a375 = art.load_json(results_dir, "h5_a375.json")
@@ -239,6 +269,11 @@ def make_fig3_direction(results_dir: Path, fig_dir: Path) -> None:
         ]),
     ]
 
+    return groups
+
+
+def make_fig3_direction(results_dir: Path, fig_dir: Path) -> None:
+    groups = direction_groups(results_dir)
     fig, ax = plt.subplots(figsize=(7.1, 5.5))
     colors = ["#1b4965", "#9a3f3f", "#6b705c", "#b07d2b"]
     y, yticks, ylabels = 0.0, [], []
@@ -396,6 +431,13 @@ def make_fig5(results_dir: Path, fig_dir: Path) -> None:
 
 
 def write_summary_csvs(results_dir: Path, fig_dir: Path) -> None:
+    authoritative = results_dir / "table_all_contrasts_summary.csv"
+    if authoritative.exists():
+        target = fig_dir / authoritative.name
+        if target.resolve() != authoritative.resolve():
+            shutil.copyfile(authoritative, target)
+        print(f"wrote {target.name} from authoritative ledger")
+        return
     silac = art.load_json(results_dir, "h1_silac_ko.json")
     b51 = art.load_json(results_dir, "h1_b51_ko.json")
     a375 = art.load_json(results_dir, "h5_a375.json")
@@ -449,6 +491,8 @@ def main() -> None:
     make_fig1(results_dir, fig_dir)
     make_fig2_residues(results_dir, fig_dir)
     make_fig3_direction(results_dir, fig_dir)
+    from make_fig6_external_submotif import make_figure
+    make_figure(results_dir, fig_dir)
     make_fig4(results_dir, fig_dir)
     make_fig5(results_dir, fig_dir)
     write_summary_csvs(results_dir, fig_dir)

@@ -5,10 +5,11 @@ Run from any directory with python3. The only persistent output is the revision 
 """
 from __future__ import annotations
 
+import csv
+import importlib
 import itertools
 import json
 import os
-import pickle
 import random
 import re
 import sys
@@ -27,10 +28,10 @@ CODE = Path(__file__).resolve().parent
 ROOT = CODE.parent
 PROJECT = Path(os.environ.get("PROJECT_DIR", str(ROOT)))
 RESULTS = Path(os.environ.get("RESULTS_DIR", str(ROOT / "results")))
-R1 = Path(os.environ.get("R1_RESULTS_DIR", str(RESULTS)))
+R1 = Path(os.environ.get("R1_RESULTS_DIR", str(ROOT / "data" / "revision_designs")))
 RAW = Path(os.environ.get("DATA_DIR", str(ROOT / "data" / "external")))
 ARANHA_RAW = RAW / "PXD085470_aranha2026"
-OUTPUT = ROOT / "results" / "coauthor_revision_analyses.json"
+OUTPUT = Path(os.environ.get("ERAP_OUT_DIR", RESULTS)) / "coauthor_revision_analyses.json"
 sys.path[:0] = [str(CODE), str(ROOT / "scripts"), str(ROOT / "src")]
 # aranha_validation resolves its output path at import. Only its read helpers are used.
 os.environ.setdefault("ERAP_OUT_DIR", str(OUTPUT.parent))
@@ -39,9 +40,10 @@ import analyze_a375_allotype as A375
 import analyze_b27_haplotypes as B27
 import analyze_b51_ko as B51
 import analyze_gm_erap2 as GM
-import analyze_hap1_h7 as SHAPIRO
+import analyze_hap1 as SHAPIRO
 import analyze_pf_transduction as PF
 import analyze_silac_ko as SILAC
+from revision_capture import load_capture
 import aranha_validation as AR
 import erap_stats as ES
 import features as F
@@ -65,8 +67,8 @@ def read_json(path):
 
 @lru_cache(None)
 def captures(module):
-    with (R1 / "capture" / f"{module.__name__}.capture.pkl").open("rb") as fh:
-        return pickle.load(fh)
+    name = "analyze_hap1_h7" if module is SHAPIRO else module.__name__
+    return load_capture(R1 / "capture" / f"{name}.capture.pkl")
 
 
 def select(module, n=None, **labels):
@@ -109,7 +111,7 @@ def b51_weights():
 
 @lru_cache(None)
 def guasp_data():
-    rows, runs = B51.load()
+    rows, runs = B51.load(RAW / "PXD012348" / "peptides.txt")
     n_shared, scale = B51.normalize(rows, runs)
     return rows, n_shared, scale
 
@@ -203,7 +205,7 @@ def unique_covariates(df):
 
 def pf_matrix():
     runs = sum(PF.GROUPS.values(), [])
-    df = pd.read_csv(PF.PEPTIDES, sep="\t", usecols=["Sequence", "Reverse", "Potential contaminant"] + runs)
+    df = pd.read_csv(RAW / "PXD007679_txt_transduction" / "peptides.txt", sep="\t", usecols=["Sequence", "Reverse", "Potential contaminant"] + runs)
     ok = df.Sequence.str.fullmatch("[ACDEFGHIKLMNPQRSTVWY]{8,14}") & df.Reverse.ne("+")
     return normalize_matrix(df.loc[ok & df["Potential contaminant"].ne("+")].set_index("Sequence")[runs])
 
@@ -249,7 +251,7 @@ def split_inputs():
     cov = captured_map(captures(B51), "G")
     yield "PXD012348", mat, B51.GROUPS, None, cov, {"WT": E1, **B51.ENCODING}, n, scale
 
-    data, runs, groups = A375.load_matrix()
+    data, runs, groups = A375.load_matrix(RAW / "PXD066752" / "report.pr_matrix.tsv")
     mat, n, scale = normalize_matrix(pd.DataFrame.from_dict(data, orient="index")[runs])
     cov = captured_map([select(A375, n=1494, with_allele_fe=True)], "G_star", True)
     yield "PXD066752", mat, groups, A375.sample_of, cov, E1, n, scale
@@ -257,7 +259,7 @@ def split_inputs():
     mat, n, scale = pf_matrix()
     yield "PXD007679_txt_transduction", mat, PF.GROUPS, None, pf_covariates(mat), EC, n, scale
 
-    data, _, _ = SHAPIRO.load()
+    data, _, _ = SHAPIRO.load(RAW / "PXD056426" / "Search_results_DIA.tsv", RAW / "PXD056426" / "Raw_file_list.xlsx")
     mat, n, scale = normalize_matrix(pd.DataFrame.from_dict(data, orient="index"))
     cov = captured_map([select(SHAPIRO, label="pooled")], "G_star", True)
     yield "PXD056426", mat, SHAPIRO.SAMPLES, SHAPIRO.biological, cov, E1, n, scale
@@ -268,12 +270,12 @@ def split_inputs():
     cov = unique_covariates(pd.concat(aranha_designs().values())[["peptide", "G_star", "allele"]].dropna())
     yield "PXD085470_aranha2026", mat, groups, None, cov, E1, n, scale
 
-    rows, runs = B27.load()
+    rows, runs = B27.load(RAW / "PXD008500_txt" / "peptides.txt")
     n, scale = B27.normalize(rows, runs)
     cov = captured_map(captures(B27), "G")
     yield "PXD008500_txt", pd.DataFrame(rows).set_index("peptide"), B27.GROUPS, None, cov, E1, n, scale
 
-    rows, runs, _ = GM.load()
+    rows, runs, _ = GM.load(RAW / "PXD007679_txt" / "peptides.txt")
     mat, n, scale = normalize_matrix(pd.DataFrame(rows).set_index("peptide")[runs])
     # The GM primary model uses only length and abundance, known for every raw peptide.
     yield "PXD007679_txt", mat, GM.GROUPS, None, pd.DataFrame(index=mat.index), EC, n, scale
@@ -571,7 +573,7 @@ def permutation_fit(y, p1, w, z, blocks):
 def task7_physicochemical_and_rk_controlled_permutations():
     blocks = list(CLASSES.values())
     birdshot, erap1 = {}, {}
-    for arm in SILAC.ARMS:
+    for arm in SILAC.arm_dirs(RAW):
         r = select(SILAC, arm=arm, mask_name="unmasked", enc=E2)
         p1, y, z, w = r["p1"], r["y"], r["others"], r["wmap"]
         rk = np.isin(p1, ["R", "K"]).astype(float)
@@ -590,7 +592,7 @@ def task7_physicochemical_and_rk_controlled_permutations():
     add_erap1("Shapiro_HAP1_FE", select(SHAPIRO, label="pooled"))
     add_erap1("Shapiro_HAP1_B4001", select(SHAPIRO, label="HLA-B*40:01"))
     for state, frame in aranha_designs().items():
-        refs = read_json(CODE / "data" / "aranha2026_validation.json")["states"][state]["fits"]
+        refs = read_json(RESULTS / "aranha2026_validation.json")["states"][state]["fits"]
         for label, mask, fe, ref_key in [
                 ("FE", frame.allele.notna(), True, "pooled_allele_fe"),
                 ("B4001", frame.allele.eq("HLA-B*40:01"), False, "HLA-B*40:01")]:
@@ -614,7 +616,12 @@ def task7_physicochemical_and_rk_controlled_permutations():
 
 def table_s2_values():
     # S2 displays n, beta and HC1 SE to three decimals; require a one-to-one match.
-    tex = (ROOT / "paper" / "supplement.tex").read_text()
+    manuscript = PROJECT / "paper" / "supplement.tex"
+    if not manuscript.exists():
+        with (ROOT / "data" / "revision_designs" / "table_s2_printed.csv").open() as handle:
+            return [(int(r["n"]), float(r["beta"]), float(r["se"]), r["system"], r["contrast"])
+                    for r in csv.DictReader(handle)]
+    tex = manuscript.read_text()
     heading = r"\caption{\textbf{Reconciled terminal-residue score slopes"
     table = tex.split(heading, 1)[1].split(r"\end{tabular}", 1)[0]
     rows = []
@@ -632,11 +639,11 @@ def table_s2_values():
 
 
 def task8_table_s2_figure3_standardized_slopes():
-    from make_fig2_direction import rows as figure3_rows
+    figure3_rows = importlib.import_module("03_make_figures_tables").direction_groups
 
-    ledger = read_json(CODE / "data" / "authoritative_ledger.json")["primary_22_contrasts"]
+    ledger = read_json(RESULTS / "authoritative_ledger.json")["primary_22_contrasts"]
     s2 = table_s2_values()
-    plotted = [item for _, group in figure3_rows() for item in group]
+    plotted = [item for _, group in figure3_rows(RESULTS) for item in group]
     assert len(ledger) == len(s2)
     main = []
     for row in ledger:
@@ -684,6 +691,7 @@ def main():
         output[task.__name__] = task()
     # Never leave a truncated result at OUTPUT if a fit or serialization fails.
     payload = json.dumps(output, indent=2, allow_nan=False) + "\n"
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=OUTPUT.parent, delete=False) as f:
         temp = Path(f.name)
         try:

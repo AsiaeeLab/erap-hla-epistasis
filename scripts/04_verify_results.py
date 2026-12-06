@@ -25,7 +25,10 @@ REQUIRED_RESULTS = [
     "assignment_validation.json",
     "h2_allele_level.json",
     "h6_spanning.json",
-    "sensitivity_checks.json",
+    "table_all_contrasts_summary.csv",
+    "table2_residue_permutations.csv",
+    "table_aranha2026_validation.csv",
+    "table_b51_submotif_decomposition.csv",
 ]
 
 REQUIRED_FIGURES = [
@@ -34,8 +37,8 @@ REQUIRED_FIGURES = [
     "fig2_residues.pdf",
     "fig2_direction.pdf",
     "fig4_deconvolution.pdf",
+    "fig6_external_submotif.pdf",
     "fig5_spanning.pdf",
-    "table_all_contrasts_summary.csv",
 ]
 
 
@@ -49,7 +52,8 @@ def main() -> None:
     results_dir = resolve_results_dir(args.results_dir)
     fig_dir = resolve_fig_dir(args.fig_dir)
 
-    missing_res = [f for f in REQUIRED_RESULTS if not (results_dir / f).exists()]
+    gate_file = "sensitivity_checks.json" if (results_dir / "sensitivity_checks.json").exists() else "astra_gate_sensitivities.json"
+    missing_res = [f for f in [*REQUIRED_RESULTS, gate_file] if not (results_dir / f).exists()]
     missing_fig = [f for f in REQUIRED_FIGURES if not (fig_dir / f).exists()]
     assert not missing_res, f"Missing results files: {missing_res}"
     assert not missing_fig, f"Missing figure/table files: {missing_fig}"
@@ -63,7 +67,7 @@ def main() -> None:
     h2 = json.loads((results_dir / "h2_allele_level.json").read_text())
     h6 = json.loads((results_dir / "h6_spanning.json").read_text())
     nulls = json.loads((results_dir / "feature_nulls.json").read_text())
-    sens = json.loads((results_dir / "sensitivity_checks.json").read_text())
+    sens = json.loads((results_dir / gate_file).read_text())
 
     # Key quantitative invariants verified across all result JSONs
     assert abs(silac["arms"]["A29_rep1"]["unmasked"]["erap2_continuous"]["beta_D"] - 1.165) < 0.005

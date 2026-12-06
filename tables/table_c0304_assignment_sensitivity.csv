@@ -1,0 +1,15 @@
+panel,score,rank_cutoff,margin,tie_rule,n_reference,n_correct,recall_pct,n_eligible_best_ties,n_in_affinity_training
+Birdshot,presentation_percentile,2.0,2.0,panel_order,2451,170,6.935944512443901,0,2451
+Birdshot,presentation_percentile,2.0,2.0,allele_name,2451,170,6.935944512443901,0,2451
+Birdshot,presentation_percentile,2.0,1.0,panel_order,2451,1685,68.74745002039984,122,2451
+Birdshot,presentation_percentile,2.0,1.0,allele_name,2451,1806,73.68421052631578,122,2451
+Birdshot,affinity_percentile,2.0,2.0,panel_order,2451,1310,53.44757241942064,5,2451
+Birdshot,affinity_percentile,2.0,2.0,allele_name,2451,1315,53.6515707874337,5,2451
+HAP1,presentation_percentile,2.0,2.0,panel_order,2451,1986,81.02815177478581,0,2451
+HAP1,presentation_percentile,2.0,2.0,allele_name,2451,1986,81.02815177478581,0,2451
+HAP1,presentation_percentile,2.0,1.0,panel_order,2451,2085,85.06731946144431,11,2451
+HAP1,presentation_percentile,2.0,1.0,allele_name,2451,2085,85.06731946144431,11,2451
+HAP1,affinity_percentile,2.0,2.0,panel_order,2451,2148,87.63769889840881,0,2451
+HAP1,affinity_percentile,2.0,2.0,allele_name,2451,2148,87.63769889840881,0,2451
+HAP1_plus_C1601,presentation_percentile,2.0,2.0,panel_order,2451,129,5.263157894736842,0,2451
+HAP1_plus_C1601,presentation_percentile,2.0,2.0,allele_name,2451,129,5.263157894736842,0,2451

@@ -1,0 +1,23 @@
+n,beta,se,system,contrast
+2087,1.165,0.149,Birdshot LCL,"ERAP2 KO, A29 IP rep.\ 1"
+2087,0.747,0.123,Birdshot LCL,"ERAP2 KO, A29 IP rep.\ 1"
+1863,1.202,0.25,Birdshot LCL,"ERAP2 KO, A29 IP rep.\ 2"
+1863,0.54,0.175,Birdshot LCL,"ERAP2 KO, A29 IP rep.\ 2"
+8011,1.318,0.07,Birdshot LCL,"ERAP2 KO, W6/32 IP rep.\ 1"
+8011,1.203,0.056,Birdshot LCL,"ERAP2 KO, W6/32 IP rep.\ 1"
+8195,1.314,0.083,Birdshot LCL,"ERAP2 KO, W6/32 IP rep.\ 2"
+8195,1.249,0.065,Birdshot LCL,"ERAP2 KO, W6/32 IP rep.\ 2"
+2911,0.215,0.063,PF97387,"ERAP2 gain (mock vs.\ ERAP2, FE)"
+1514,0.068,0.107,PF97387,Parental vs.\ ERAP2 (FE)
+1494,0.858,0.172,A-375,ERAP1 allotype 10 vs.\ 2 (FE)
+6260,0.47,0.098,HAP1 (Shapiro),ERAP1 KO vs.\ WT (FE)
+1317,-0.327,0.108,721.221--B*51:01,ERAP1 KO vs.\ WT
+1382,0.195,0.131,721.221--B*51:01,ERAP2 KO vs.\ WT
+1085,-0.37,0.158,721.221--B*51:01,"ERAP1/2 double KO, c1 vs.\ WT"
+1138,-0.58,0.151,721.221--B*51:01,"ERAP1/2 double KO, c19 vs.\ WT"
+4343,-0.256,0.109,Sanz-Bravo B*27,ERAP1 Hap10 (P50) vs.\ Hap2
+3772,-0.324,0.094,Sanz-Bravo B*27,ERAP1 Hap3 (LG2) vs.\ Hap2
+3836,0.08,0.143,Sanz-Bravo B*27,ERAP1 Hap8 (C1R05) vs.\ Hap2
+1163,-0.932,0.202,Sanz-Bravo GM,GM19397 (ERAP2$-$) vs.\ GM19452
+1406,0.359,0.059,721.221--B*51:01,Double-KO clone 1 vs.\ clone 19
+2843,-0.129,0.149,Sanz-Bravo B*27,P50 batch 2 vs.\ batch 1

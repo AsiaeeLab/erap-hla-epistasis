@@ -51,7 +51,10 @@ plt.rcParams.update({
 
 
 def load_json(results_dir: FilePath, name: str):
-    return json.loads((results_dir / name).read_text())
+    path = results_dir / name
+    if name == "sensitivity_checks.json" and not path.exists():
+        path = results_dir / "astra_gate_sensitivities.json"
+    return json.loads(path.read_text())
 
 
 def export(fig, fig_dir: FilePath, name: str):

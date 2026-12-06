@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -54,6 +55,14 @@ def main() -> None:
     test_h2_allele_level.run(results_dir)
     test_h6_spanning.run(results_dir)
     sensitivity_checks.run(data_dir, results_dir)
+    # These entry points read their paths on import. Propagate this invocation's
+    # resolved inputs and outputs, including when a new results directory is used.
+    env = dict(os.environ, DATA_DIR=str(data_dir), RESULTS_DIR=str(results_dir), ERAP_OUT_DIR=str(results_dir))
+    scripts = Path(__file__).resolve().parent
+    for script in ("aranha_validation.py", "b51_submotif_and_sensitivities.py", "silac_tobit_and_dedup.py",
+                   "build_authoritative_ledger.py", "05_coauthor_revision_analyses.py",
+                   "discovery_sensitivities.py", "atlas_sensitivities.py"):
+        subprocess.run([sys.executable, str(scripts / script)], env=env, check=True)
 
 
 if __name__ == "__main__":
